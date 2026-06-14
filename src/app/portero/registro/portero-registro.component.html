@@ -1,0 +1,253 @@
+<div class="space-y-6">
+  <!-- Tarjetas de Métricas Dinámicas del Día -->
+  <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
+    <div class="bg-surface overflow-hidden shadow-sm rounded-2xl border border-gray-150 p-5 flex items-center justify-between transition-all">
+      <div>
+        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Entradas de Hoy</p>
+        <p class="mt-1.5 text-3xl font-extrabold text-primary tracking-tight">{{ entradasHoy }}</p>
+      </div>
+      <div class="h-11 w-11 rounded-xl bg-green-50 flex items-center justify-center text-green-600 text-lg font-black shadow-xxs">
+        ↓
+      </div>
+    </div>
+    <div class="bg-surface overflow-hidden shadow-sm rounded-2xl border border-gray-150 p-5 flex items-center justify-between transition-all">
+      <div>
+        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Salidas de Hoy</p>
+        <p class="mt-1.5 text-3xl font-extrabold text-primary tracking-tight">{{ salidasHoy }}</p>
+      </div>
+      <div class="h-11 w-11 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 text-lg font-black shadow-xxs">
+        ↑
+      </div>
+    </div>
+    <div class="bg-surface overflow-hidden shadow-sm rounded-2xl border border-gray-150 p-5 flex items-center justify-between transition-all">
+      <div>
+        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Activos en Campus</p>
+        <p class="mt-1.5 text-3xl font-extrabold text-secondary tracking-tight">{{ totalEnCampus }}</p>
+      </div>
+      <div class="h-11 w-11 rounded-xl bg-yellow-50 flex items-center justify-center text-yellow-600 text-lg font-black shadow-xxs">
+        👥
+      </div>
+    </div>
+  </div>
+
+  <!-- Banner de Notificación / Toast Temporal -->
+  <div *ngIf="notificacion" class="animate-fadeIn">
+    <div [class]="notificacion.tipo === 'success'
+      ? 'text-green-700 text-sm bg-green-50 p-4 rounded-xl border border-green-200 flex items-center space-x-2'
+      : 'text-red-700 text-sm bg-red-50 p-4 rounded-xl border border-red-200 flex items-center space-x-2'">
+      <svg class="h-5 w-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path *ngIf="notificacion.tipo === 'success'" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        <path *ngIf="notificacion.tipo === 'error'" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+      </svg>
+      <span class="font-bold">{{ notificacion.mensaje }}</span>
+    </div>
+  </div>
+
+  <!-- TABLA UNIFICADA: Control de Accesos -->
+  <div class="bg-surface shadow-sm rounded-2xl border border-gray-150 p-6 space-y-4">
+    
+    <!-- Encabezado con Escáner, Selector de Modo y Botón Nuevo -->
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-3.5 border-b border-gray-100">
+      <div>
+        <h3 class="text-lg font-bold text-gray-800 tracking-tight">Control de Accesos (Sede Actual)</h3>
+        <p class="text-xxs text-gray-400 font-bold uppercase tracking-wider mt-0.5">Sede: {{ sedeNombre }}</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <!-- Input de Escaneo con Pistola -->
+        <form (submit)="onScan($event)" class="relative w-full sm:w-60">
+          <input #scannerInput [(ngModel)]="cedulaIngresada" name="scanner" type="text" autocomplete="off"
+            [disabled]="loading || mostrarModalRegistro"
+            class="w-full text-xs font-semibold border border-gray-300 focus:border-secondary focus:ring-0 rounded-xl pl-4 pr-10 py-2.5 focus:outline-none transition disabled:bg-gray-50"
+            [placeholder]="tipoSeleccionado === 'ENTRADA' ? 'Pistolee la cédula para ENTRADA...' : 'Pistolee la cédula para SALIDA...'">
+          <span class="absolute right-3.5 top-3 text-gray-300 flex items-center space-x-1" title="Lector en foco">
+            <span class="h-2 w-2 rounded-full bg-green-500 animate-ping"></span>
+          </span>
+        </form>
+
+        <!-- Botón para Registrar Nuevo Visitante (Escenario B) -->
+        <button type="button" (click)="mostrarModalRegistro = true"
+          class="bg-accent hover:bg-accent/90 text-primary text-xs font-extrabold px-5 py-2.5 rounded-full transition-all duration-200 shadow-xs hover:shadow-sm flex items-center space-x-1.5 hover:-translate-y-0.5 active:translate-y-0">
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Registrar Visitante</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Tabs de navegación para alternar entre Entrada y Salida -->
+    <div class="flex items-center space-x-1 bg-gray-100/70 p-1 rounded-xl w-fit">
+      <button (click)="tipoSeleccionado = 'ENTRADA'; focusInput()"
+        [class]="tipoSeleccionado === 'ENTRADA'
+          ? 'flex items-center space-x-2 px-5 py-2 rounded-lg text-xs font-extrabold bg-white text-primary shadow-sm transition-all duration-200'
+          : 'flex items-center space-x-2 px-5 py-2 rounded-lg text-xs font-bold text-gray-500 hover:text-gray-700 transition-all duration-200'">
+        <svg class="h-3.5 w-3.5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 13l-7 7-7-7m14-6l-7 7-7-7" />
+        </svg>
+        <span>Entradas</span>
+      </button>
+
+      <button (click)="tipoSeleccionado = 'SALIDA'; focusInput()"
+        [class]="tipoSeleccionado === 'SALIDA'
+          ? 'flex items-center space-x-2 px-5 py-2 rounded-lg text-xs font-extrabold bg-white text-primary shadow-sm transition-all duration-200'
+          : 'flex items-center space-x-2 px-5 py-2 rounded-lg text-xs font-bold text-gray-500 hover:text-gray-700 transition-all duration-200'">
+        <svg class="h-3.5 w-3.5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 11l7-7 7 7M5 19l7-7 7 7" />
+        </svg>
+        <span>Salidas</span>
+      </button>
+    </div>
+
+    <!-- Bitácora Vacía -->
+    <div *ngIf="accesosFiltrados.length === 0" class="text-center py-14 text-gray-400 space-y-2">
+      <svg class="h-10 w-10 text-gray-300 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+      </svg>
+      <p class="text-sm font-semibold">No se han registrado {{ tipoSeleccionado === 'ENTRADA' ? 'entradas' : 'salidas' }} hoy en esta sede.</p>
+    </div>
+
+    <!-- Tabla de Control de Accesos (Historial Hoy) -->
+    <div class="overflow-x-auto rounded-xl border border-gray-100" *ngIf="accesosFiltrados.length > 0">
+      <table class="min-w-full divide-y divide-gray-100 text-sm">
+        <thead>
+          <tr class="text-gray-400 text-left font-bold uppercase tracking-wider text-xs border-b border-gray-100 bg-gray-50/50">
+            <th class="py-3.5 px-4">Usuario</th>
+            <th class="py-3.5 px-4">Identificación (Cédula / ID)</th>
+            <th class="py-3.5 px-4">Programa / Facultad</th>
+            <th class="py-3.5 px-4">Sede de Trabajo</th>
+            <th class="py-3.5 px-4">Hora de Acceso</th>
+            <th class="py-3.5 px-4 text-center w-36">Tipo</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100 text-gray-700 bg-white">
+          <tr *ngFor="let acc of accesosFiltrados" class="hover:bg-gray-50/70 transition duration-150">
+            
+            <!-- Nombre de Usuario (Avatar circular + Nombre) -->
+            <td class="py-3.5 px-4 flex items-center space-x-3">
+              <div class="h-9 w-9 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs flex-shrink-0">
+                {{ (acc.usuario?.nombre_completo || 'DE').substring(0, 2).toUpperCase() }}
+              </div>
+              <div class="font-bold text-primary tracking-tight">
+                {{ acc.usuario?.nombre_completo || 'Visitante Desconocido' }}
+              </div>
+            </td>
+
+            <!-- Cédula para visitantes, ID Institucional para Estudiantes/Profesores -->
+            <td class="py-3.5 px-4">
+              <div class="font-bold font-mono text-gray-500">
+                {{ acc.usuario?.rol === 'visitante' ? acc.usuario?.cedula : (acc.usuario?.id_institucional || acc.usuario?.cedula) }}
+              </div>
+              <div class="text-[10px] text-gray-400 font-bold uppercase tracking-wider mt-0.5">
+                {{ acc.usuario?.rol }}
+              </div>
+            </td>
+
+            <!-- Programa Académico o Facultad -->
+            <td class="py-3.5 px-4 text-xs font-semibold text-gray-500">
+              {{ acc.usuario?.programa_nombre || acc.usuario?.facultad_nombre || '—' }}
+            </td>
+
+            <!-- Sede -->
+            <td class="py-3.5 px-4 text-xs font-semibold text-gray-500">
+              {{ acc.sede_nombre || '—' }}
+            </td>
+
+            <!-- Hora de Acceso -->
+            <td class="py-3.5 px-4 font-semibold text-gray-500">
+              {{ acc.fecha_hora | date:'medium' }}
+            </td>
+
+            <!-- Tipo (Entrada/Salida Badge) -->
+            <td class="py-3.5 px-4 text-center">
+              <span [class]="acc.tipo === 'ENTRADA' 
+                ? 'inline-flex items-center px-3 py-1 rounded-md text-xxs font-black bg-green-50 text-green-700 uppercase tracking-wider' 
+                : 'inline-flex items-center px-3 py-1 rounded-md text-xxs font-black bg-blue-50 text-blue-700 uppercase tracking-wider'">
+                {{ acc.tipo }}
+              </span>
+            </td>
+
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- MODAL DE REGISTRO RÁPIDO EN CALIENTE (SCENARIO B) -->
+  <app-reusable-modal
+    [visible]="mostrarModalRegistro"
+    title="Registrar Visitante (Nuevo)"
+    size="md"
+    (close)="mostrarModalRegistro = false; focusInput()"
+  >
+    <form [formGroup]="registroForm" (ngSubmit)="onRegistrarNuevo()" class="space-y-4">
+      <div>
+        <label class="text-xs font-bold text-gray-550 uppercase tracking-wide">Cédula</label>
+        <input formControlName="cedula" type="text" readonly
+          class="mt-1.5 w-full bg-gray-150 border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm text-gray-500 focus:outline-none cursor-not-allowed">
+      </div>
+      
+      <div>
+        <label class="text-xs font-bold text-gray-550 uppercase tracking-wide">Nombre Completo</label>
+        <input formControlName="nombre_completo" type="text" placeholder="Ej: Juan Valdés"
+          class="mt-1.5 w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-secondary/50 focus:border-secondary focus:outline-none transition">
+      </div>
+      
+      <div>
+        <label class="text-xs font-bold text-gray-550 uppercase tracking-wide">Rol</label>
+        <select formControlName="rol"
+          class="mt-1.5 w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-secondary/50 focus:border-secondary focus:outline-none bg-white cursor-pointer">
+          <option value="visitante">Visitante</option>
+          <option value="estudiante">Estudiante</option>
+          <option value="profesor">Profesor</option>
+        </select>
+      </div>
+
+      <!-- ID/Código (Para estudiante/profesor) -->
+      <div *ngIf="registroForm.get('rol')?.value === 'estudiante' || registroForm.get('rol')?.value === 'profesor'" class="animate-fadeIn">
+        <label class="text-xs font-bold text-gray-550 uppercase tracking-wide">Código Institucional</label>
+        <input formControlName="id_institucional" type="text" placeholder="Ej: EST-456"
+          class="mt-1.5 w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-secondary/50 focus:border-secondary focus:outline-none transition">
+      </div>
+
+      <!-- Programa Académico (Dropdown dinámico para estudiante) -->
+      <div *ngIf="registroForm.get('rol')?.value === 'estudiante'" class="animate-fadeIn">
+        <label class="text-xs font-bold text-gray-550 uppercase tracking-wide">Programa Académico</label>
+        <select formControlName="programa"
+          class="mt-1.5 w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-secondary/50 focus:border-secondary focus:outline-none bg-white cursor-pointer">
+          <option value="">Selecciona una carrera...</option>
+          <option *ngFor="let prog of programas" [value]="prog.id">{{ prog.nombre }}</option>
+        </select>
+      </div>
+
+      <!-- Facultad (Dropdown dinámico para profesor) -->
+      <div *ngIf="registroForm.get('rol')?.value === 'profesor'" class="animate-fadeIn">
+        <label class="text-xs font-bold text-gray-550 uppercase tracking-wide">Facultad</label>
+        <select formControlName="facultad"
+          class="mt-1.5 w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-secondary/50 focus:border-secondary focus:outline-none bg-white cursor-pointer">
+          <option value="">Selecciona una facultad...</option>
+          <option *ngFor="let fac of facultades" [value]="fac.id">{{ fac.nombre }}</option>
+        </select>
+      </div>
+
+      <!-- Botones de Acción del Modal -->
+      <div class="flex items-center justify-end space-x-3 pt-3.5 border-t border-gray-100">
+        <button type="button" (click)="mostrarModalRegistro = false; focusInput()"
+          class="px-5 py-2.5 rounded-xl text-sm font-bold text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition-all">
+          Cancelar
+        </button>
+        
+        <button type="submit" [disabled]="registroForm.invalid || loading"
+          class="bg-accent hover:bg-accent/90 text-primary font-extrabold px-5 py-2.5 rounded-xl transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm text-sm flex items-center space-x-2">
+          <svg *ngIf="loading" class="animate-spin h-4 w-4 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          <span>Registrar y Dar Acceso</span>
+        </button>
+      </div>
+    </form>
+  </app-reusable-modal>
+
+</div>

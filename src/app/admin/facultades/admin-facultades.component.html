@@ -1,0 +1,160 @@
+<div class="space-y-6">
+  <!-- Cabecera de Página -->
+  <div class="flex items-center space-x-3 pb-4 border-b border-gray-100">
+    <div class="h-12 w-12 rounded-2xl bg-secondary/10 flex items-center justify-center text-secondary shadow-sm">
+      <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+      </svg>
+    </div>
+    <div>
+      <h2 class="text-2xl font-extrabold text-gray-800 tracking-tight">Gestión de Facultades</h2>
+      <p class="text-sm text-gray-500 font-medium">Administra las facultades a las que pertenecen los profesores.</p>
+    </div>
+  </div>
+
+  <!-- Alerta General -->
+  <div *ngIf="successMsg && !mostrarFormulario && !mostrarConfirmacionEliminar" class="text-green-700 text-xs bg-green-50 p-3 rounded-xl border border-green-200 flex items-start space-x-2 animate-fadeIn">
+    <svg class="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+    </svg>
+    <span class="font-medium">{{ successMsg }}</span>
+  </div>
+
+  <!-- Listado de Facultades -->
+  <div class="bg-surface shadow-sm rounded-2xl border border-gray-150 p-6 space-y-4">
+
+    <!-- Encabezado con Botón de Creación -->
+    <div class="flex items-center justify-between pb-3.5 border-b border-gray-100">
+      <div class="flex items-center space-x-2">
+        <h3 class="text-lg font-bold text-gray-800 tracking-tight">Facultades Registradas</h3>
+        <span class="text-xs font-bold bg-secondary/10 text-secondary px-2.5 py-1 rounded-full border border-secondary/10">
+          Total: {{ facultades.length }}
+        </span>
+      </div>
+      <button (click)="abrirCrear()"
+        class="bg-accent hover:bg-accent/90 text-primary text-xs font-extrabold px-5 py-2.5 rounded-full transition-all duration-250 shadow-xs hover:shadow-sm flex items-center space-x-1.5 hover:-translate-y-0.5 active:translate-y-0">
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
+        </svg>
+        <span>Crear nueva facultad</span>
+      </button>
+    </div>
+
+    <div *ngIf="loading && facultades.length === 0" class="flex flex-col items-center justify-center py-16 space-y-3">
+      <div class="animate-spin rounded-full h-8 w-8 border-4 border-gray-200 border-t-secondary"></div>
+      <p class="text-sm font-medium text-gray-400">Cargando facultades...</p>
+    </div>
+
+    <div *ngIf="!loading && facultades.length === 0" class="flex flex-col items-center justify-center py-16 space-y-2 text-gray-400">
+      <svg class="h-10 w-10 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+      </svg>
+      <p class="text-sm font-semibold">No hay facultades registradas.</p>
+    </div>
+
+    <div class="overflow-x-auto rounded-xl border border-gray-100" *ngIf="facultades.length > 0">
+      <table class="min-w-full divide-y divide-gray-100 text-sm">
+        <thead>
+          <tr class="text-gray-400 text-left font-bold uppercase tracking-wider text-xs border-b border-gray-100 bg-gray-50/50">
+            <th class="py-3.5 px-4 w-24">ID</th>
+            <th class="py-3.5 px-4">Nombre de la Facultad</th>
+            <th class="py-3.5 px-4 w-28 text-center">Acciones</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100 text-gray-700 bg-white">
+          <tr *ngFor="let fac of facultades" class="hover:bg-gray-50/70 transition duration-150">
+            <td class="py-4 px-4 font-mono text-gray-400 font-bold">#{{ fac.id }}</td>
+            <td class="py-4 px-4">
+              <div class="flex items-center text-gray-900">
+                <svg class="h-5 w-5 text-secondary mr-2 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                </svg>
+                <span class="font-bold text-primary tracking-tight">{{ fac.nombre }}</span>
+              </div>
+            </td>
+            <!-- Botones de Acción -->
+            <td class="py-4 px-4 text-center whitespace-nowrap">
+              <button (click)="abrirEditar(fac)"
+                class="inline-flex items-center justify-center h-9 w-9 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-600 border border-blue-100 hover:border-blue-200 transition-all duration-150 shadow-xs hover:shadow-sm hover:scale-105 active:scale-95 mr-2"
+                title="Editar Facultad">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                </svg>
+              </button>
+              <button (click)="confirmarEliminar(fac)"
+                class="inline-flex items-center justify-center h-9 w-9 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-100 hover:border-red-200 transition-all duration-150 shadow-xs hover:shadow-sm hover:scale-105 active:scale-95"
+                title="Eliminar Facultad">
+                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MODAL DE CREACIÓN / EDICIÓN -->
+  <app-reusable-modal
+    [visible]="mostrarFormulario"
+    [title]="editando ? 'Editar Facultad' : 'Nueva Facultad'"
+    size="md"
+    (close)="mostrarFormulario = false"
+  >
+    <form (submit)="guardarFacultad()" class="space-y-4">
+      <div>
+        <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">Nombre de la Facultad</label>
+        <input [(ngModel)]="nuevaFacultadNombre" name="nombre" type="text" required placeholder="Ej: Facultad de Ingeniería"
+          class="mt-1.5 w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-secondary/50 focus:border-secondary focus:outline-none transition-all duration-150">
+      </div>
+
+      <div *ngIf="errorMsg" class="text-red-700 text-xs bg-red-50 p-3 rounded-xl border border-red-200 flex items-start space-x-2">
+        <svg class="h-4 w-4 text-red-500 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+        <span class="font-medium">{{ errorMsg }}</span>
+      </div>
+
+      <div class="flex items-center justify-end space-x-3 pt-3 border-t border-gray-100">
+        <button type="button" (click)="mostrarFormulario = false"
+          class="px-5 py-2.5 rounded-xl text-sm font-bold text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition-all">
+          Cancelar
+        </button>
+        <button type="submit" [disabled]="loading || !nuevaFacultadNombre.trim()"
+          class="bg-accent hover:bg-accent/90 text-primary font-extrabold px-5 py-2.5 rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-md flex items-center space-x-2">
+          <svg *ngIf="loading" class="animate-spin h-4 w-4 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          <span>{{ editando ? 'Guardar Cambios' : 'Crear Facultad' }}</span>
+        </button>
+      </div>
+    </form>
+  </app-reusable-modal>
+
+  <!-- MODAL DE CONFIRMACIÓN DE ELIMINACIÓN -->
+  <app-reusable-modal
+    [visible]="mostrarConfirmacionEliminar"
+    title="Confirmar Eliminación"
+    size="sm"
+    (close)="mostrarConfirmacionEliminar = false"
+  >
+    <div class="space-y-4">
+      <p class="text-sm text-gray-500 leading-relaxed">
+        ¿Estás seguro de que deseas eliminar la facultad <strong>{{ facultadParaEliminar?.nombre }}</strong>? Esta acción no se puede deshacer y fallará si hay profesores vinculados.
+      </p>
+      <div class="flex items-center justify-end space-x-3 pt-3 border-t border-gray-100">
+        <button type="button" (click)="mostrarConfirmacionEliminar = false"
+          class="px-4 py-2 rounded-xl text-sm font-bold text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition-all">
+          Cancelar
+        </button>
+        <button type="button" (click)="ejecutarEliminar()" [disabled]="loading"
+          class="bg-red-600 hover:bg-red-700 text-white font-bold px-4 py-2 rounded-xl text-sm transition-all duration-150 disabled:opacity-50">
+          Eliminar
+        </button>
+      </div>
+    </div>
+  </app-reusable-modal>
+
+</div>

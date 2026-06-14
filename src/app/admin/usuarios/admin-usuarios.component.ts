@@ -1,0 +1,280 @@
+import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { ReusableModalComponent } from '../../shared/reusable-modal/reusable-modal.component';
+
+export interface Usuario {
+  id: number;
+  cedula: string;
+  nombre_completo: string;
+  rol: string;
+  id_institucional?: string | null;
+  programa?: number | null;
+  programa_nombre?: string | null;
+  facultad?: number | null;
+  facultad_nombre?: string | null;
+  sede?: number | null;
+  sede_nombre?: string | null;
+}
+
+@Component({
+  selector: 'app-admin-usuarios',
+  standalone: true,
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, ReusableModalComponent],
+  templateUrl: './admin-usuarios.component.html',
+  styleUrls: []
+})
+export class AdminUsuariosComponent implements OnInit {
+  private fb = inject(FormBuilder);
+  private http = inject(HttpClient);
+
+  usuarios: Usuario[] = [];
+  sedes: { id: number; nombre: string }[] = [];
+  programas: { id: number; nombre: string }[] = [];
+  facultades: { id: number; nombre: string }[] = [];
+
+  mostrarFormulario = false;
+  mostrarConfirmacionEliminar = false;
+  editando = false;
+  usuarioEditandoId: number | null = null;
+  usuarioParaEliminar: Usuario | null = null;
+
+  loading = false;
+  errorMsg = '';
+  successMsg = '';
+
+  // Tab activa: 'porteros' | 'profesores' | 'estudiantes' | 'visitantes'
+  tabActiva: 'porteros' | 'profesores' | 'estudiantes' | 'visitantes' = 'porteros';
+
+  get usuariosFiltrados(): Usuario[] {
+    if (this.tabActiva === 'porteros') {
+      return this.usuarios.filter(u => u.rol === 'portero');
+    } else if (this.tabActiva === 'profesores') {
+      return this.usuarios.filter(u => u.rol === 'profesor');
+    } else if (this.tabActiva === 'estudiantes') {
+      return this.usuarios.filter(u => u.rol === 'estudiante');
+    } else {
+      return this.usuarios.filter(u => u.rol === 'visitante');
+    }
+  }
+
+  get countPorteros(): number { return this.usuarios.filter(u => u.rol === 'portero').length; }
+  get countProfesores(): number { return this.usuarios.filter(u => u.rol === 'profesor').length; }
+  get countEstudiantes(): number { return this.usuarios.filter(u => u.rol === 'estudiante').length; }
+  get countVisitantes(): number { return this.usuarios.filter(u => u.rol === 'visitante').length; }
+
+  usuarioForm: FormGroup;
+
+  constructor() {
+    this.usuarioForm = this.fb.group({
+      cedula: ['', [Validators.required]],
+      nombre_completo: ['', [Validators.required]],
+      rol: ['visitante', [Validators.required]],
+      id_institucional: [''],
+      programa: [''],
+      facultad: [''],
+      sede: [''],
+      password: ['']  // Opcional, solo se envía al editar y si tiene valor
+    });
+  }
+
+  ngOnInit() {
+    this.cargarSedes();
+    this.cargarProgramas();
+    this.cargarFacultades();
+    this.cargarUsuarios();
+
+    // Cambiar validaciones dinámicamente según el rol seleccionado
+    this.usuarioForm.get('rol')?.valueChanges.subscribe(rol => {
+      const idInst = this.usuarioForm.get('id_institucional');
+      const prog = this.usuarioForm.get('programa');
+      const fac = this.usuarioForm.get('facultad');
+      const sede = this.usuarioForm.get('sede');
+
+      if (rol === 'estudiante') {
+        idInst?.setValidators([Validators.required]);
+        prog?.setValidators([Validators.required]);
+        fac?.clearValidators();
+        sede?.clearValidators();
+      } else if (rol === 'profesor') {
+        idInst?.setValidators([Validators.required]);
+        fac?.setValidators([Validators.required]);
+        prog?.clearValidators();
+        sede?.clearValidators();
+      } else if (rol === 'portero') {
+        idInst?.clearValidators();
+        prog?.clearValidators();
+        fac?.clearValidators();
+        sede?.setValidators([Validators.required]);
+      } else {
+        idInst?.clearValidators();
+        prog?.clearValidators();
+        fac?.clearValidators();
+        sede?.clearValidators();
+      }
+      idInst?.updateValueAndValidity();
+      prog?.updateValueAndValidity();
+      fac?.updateValueAndValidity();
+      sede?.updateValueAndValidity();
+    });
+  }
+
+  private getHeaders() {
+    const user = localStorage.getItem('currentUser');
+    const token = user ? JSON.parse(user).token : '';
+    return {
+      headers: new HttpHeaders({
+        'Authorization': `Bearer ${token}`
+      })
+    };
+  }
+
+  cargarSedes() {
+    this.http.get<any[]>('http://127.0.0.1:8000/api/v1/sedes/', this.getHeaders()).subscribe({
+      next: (res) => this.sedes = res,
+      error: (err) => console.error('Error cargando sedes:', err)
+    });
+  }
+
+  cargarFacultades() {
+    this.http.get<any[]>('http://127.0.0.1:8000/api/v1/facultades/', this.getHeaders()).subscribe({
+      next: (res) => this.facultades = res,
+      error: (err) => console.error('Error cargando facultades:', err)
+    });
+  }
+
+  cargarProgramas() {
+    this.http.get<any[]>('http://127.0.0.1:8000/api/v1/programas/', this.getHeaders()).subscribe({
+      next: (res) => this.programas = res,
+      error: (err) => console.error('Error cargando programas:', err)
+    });
+  }
+
+  cargarUsuarios() {
+    this.loading = true;
+    this.http.get<Usuario[]>('http://127.0.0.1:8000/api/v1/usuarios/', this.getHeaders()).subscribe({
+      next: (res) => {
+        this.usuarios = res;
+        this.loading = false;
+      },
+      error: (err) => {
+        console.error('Error cargando usuarios:', err);
+        this.errorMsg = 'Error al cargar usuarios de la base de datos.';
+        this.loading = false;
+      }
+    });
+  }
+
+  abrirCrear() {
+    this.editando = false;
+    this.usuarioEditandoId = null;
+    this.usuarioForm.reset({ rol: 'visitante', password: '' });
+    this.errorMsg = '';
+    this.successMsg = '';
+    this.mostrarFormulario = true;
+  }
+
+  abrirEditar(user: Usuario) {
+    this.editando = true;
+    this.usuarioEditandoId = user.id;
+    this.errorMsg = '';
+    this.successMsg = '';
+
+    this.usuarioForm.patchValue({
+      cedula: user.cedula,
+      nombre_completo: user.nombre_completo,
+      rol: user.rol,
+      id_institucional: user.id_institucional || '',
+      programa: user.programa || '',
+      facultad: user.facultad || '',
+      sede: user.sede || '',
+      password: ''
+    });
+    this.mostrarFormulario = true;
+  }
+
+  guardarUsuario() {
+    if (this.usuarioForm.invalid) return;
+
+    this.loading = true;
+    this.errorMsg = '';
+    this.successMsg = '';
+
+    const formVal = this.usuarioForm.value;
+    const body: any = {
+      cedula: formVal.cedula,
+      nombre_completo: formVal.nombre_completo,
+      rol: formVal.rol,
+      id_institucional: formVal.id_institucional || null,
+      programa: formVal.programa ? Number(formVal.programa) : null,
+      facultad: formVal.facultad ? Number(formVal.facultad) : null,
+      sede: formVal.sede ? Number(formVal.sede) : null
+    };
+
+    // Solo incluir la contraseña en el PUT si el admin escribió algo
+    if (this.editando && formVal.password && formVal.password.trim() !== '') {
+      body['password'] = formVal.password.trim();
+    }
+
+    if (this.editando && this.usuarioEditandoId !== null) {
+      this.http.put<Usuario>(`http://127.0.0.1:8000/api/v1/usuarios/${this.usuarioEditandoId}/`, body, this.getHeaders()).subscribe({
+        next: (res) => {
+          this.successMsg = `Usuario "${res.nombre_completo}" actualizado con éxito.`;
+          this.cargarUsuarios();
+          this.mostrarFormulario = false;
+          this.loading = false;
+        },
+        error: (err) => {
+          console.error('Error al actualizar usuario:', err);
+          this.errorMsg = err.error?.detail || err.error?.cedula?.[0] || 'Ocurrió un error al actualizar el usuario.';
+          this.loading = false;
+        }
+      });
+    } else {
+      this.http.post<Usuario>('http://127.0.0.1:8000/api/v1/usuarios/', body, this.getHeaders()).subscribe({
+        next: (res) => {
+          this.successMsg = `Usuario "${res.nombre_completo}" creado con éxito.`;
+          this.cargarUsuarios();
+          this.mostrarFormulario = false;
+          this.loading = false;
+        },
+        error: (err) => {
+          console.error('Error al crear usuario:', err);
+          this.errorMsg = err.error?.detail || err.error?.cedula?.[0] || 'Ocurrió un error al registrar el usuario.';
+          this.loading = false;
+        }
+      });
+    }
+  }
+
+  confirmarEliminar(user: Usuario) {
+    this.usuarioParaEliminar = user;
+    this.mostrarConfirmacionEliminar = true;
+  }
+
+  ejecutarEliminar() {
+    if (!this.usuarioParaEliminar) return;
+
+    this.loading = true;
+    this.errorMsg = '';
+    this.successMsg = '';
+
+    this.http.delete(`http://127.0.0.1:8000/api/v1/usuarios/${this.usuarioParaEliminar.id}/`, this.getHeaders()).subscribe({
+      next: () => {
+        this.successMsg = `Usuario "${this.usuarioParaEliminar?.nombre_completo}" eliminado con éxito.`;
+        this.usuarios = this.usuarios.filter(u => u.id !== this.usuarioParaEliminar?.id);
+        this.mostrarConfirmacionEliminar = false;
+        this.usuarioParaEliminar = null;
+        this.loading = false;
+      },
+      error: (err) => {
+        console.error('Error al eliminar usuario:', err);
+        this.errorMsg = 'No se pudo eliminar el usuario de la base de datos.';
+        this.mostrarConfirmacionEliminar = false;
+        this.usuarioParaEliminar = null;
+        this.loading = false;
+      }
+    });
+  }
+}
