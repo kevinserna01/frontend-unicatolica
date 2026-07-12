@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { ReusableModalComponent } from '../../shared/reusable-modal/reusable-modal.component';
+import { environment } from '../../../environments/environment';
 
 export interface Programa {
   id: number;
@@ -47,7 +48,7 @@ export class AdminProgramasComponent implements OnInit {
 
   cargarProgramas() {
     this.loading = true;
-    this.http.get<Programa[]>('http://127.0.0.1:8000/api/v1/programas/', this.getHeaders()).subscribe({
+    this.http.get<Programa[]>(`${environment.apiUrl}/api/v1/programas/`, this.getHeaders()).subscribe({
       next: (res) => {
         this.programas = res;
         this.loading = false;
@@ -89,7 +90,7 @@ export class AdminProgramasComponent implements OnInit {
     const body = { nombre };
 
     if (this.editando && this.programaEditandoId !== null) {
-      this.http.put<Programa>(`http://127.0.0.1:8000/api/v1/programas/${this.programaEditandoId}/`, body, this.getHeaders()).subscribe({
+      this.http.put<Programa>(`${environment.apiUrl}/api/v1/programas/${this.programaEditandoId}/`, body, this.getHeaders()).subscribe({
         next: (res) => {
           this.successMsg = `Programa "${res.nombre}" actualizado con éxito.`;
           this.cargarProgramas();
@@ -103,7 +104,7 @@ export class AdminProgramasComponent implements OnInit {
         }
       });
     } else {
-      this.http.post<Programa>('http://127.0.0.1:8000/api/v1/programas/', body, this.getHeaders()).subscribe({
+      this.http.post<Programa>(`${environment.apiUrl}/api/v1/programas/`, body, this.getHeaders()).subscribe({
         next: (res) => {
           this.successMsg = `Programa "${res.nombre}" creado con éxito.`;
           this.cargarProgramas();
@@ -131,7 +132,7 @@ export class AdminProgramasComponent implements OnInit {
     this.errorMsg = '';
     this.successMsg = '';
 
-    this.http.delete(`http://127.0.0.1:8000/api/v1/programas/${this.programaParaEliminar.id}/`, this.getHeaders()).subscribe({
+    this.http.delete(`${environment.apiUrl}/api/v1/programas/${this.programaParaEliminar.id}/`, this.getHeaders()).subscribe({
       next: () => {
         this.successMsg = `Programa "${this.programaParaEliminar?.nombre}" eliminado con éxito.`;
         this.programas = this.programas.filter(p => p.id !== this.programaParaEliminar?.id);

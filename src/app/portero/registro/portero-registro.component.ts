@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { ReusableModalComponent } from '../../shared/reusable-modal/reusable-modal.component';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-portero-registro',
@@ -132,7 +133,7 @@ export class PorteroRegistroComponent implements OnInit {
   }
 
   cargarMetricas() {
-    this.http.get<any[]>('http://127.0.0.1:8000/api/v1/dashboard/metricas/?periodo=dia', this.getHeaders()).subscribe({
+    this.http.get<any[]>(`${environment.apiUrl}/api/v1/dashboard/metricas/?periodo=dia`, this.getHeaders()).subscribe({
       next: (res) => {
         const bogotaDate = new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Bogota' });
         const todayEntries = res.filter((item: any) => item.periodo_truncado.startsWith(bogotaDate));
@@ -153,21 +154,21 @@ export class PorteroRegistroComponent implements OnInit {
   }
 
   cargarProgramas() {
-    this.http.get<any[]>('http://127.0.0.1:8000/api/v1/programas/', this.getHeaders()).subscribe({
+    this.http.get<any[]>(`${environment.apiUrl}/api/v1/programas/`, this.getHeaders()).subscribe({
       next: (res) => this.programas = res,
       error: (err) => console.error('Error al cargar programas:', err)
     });
   }
 
   cargarFacultades() {
-    this.http.get<any[]>('http://127.0.0.1:8000/api/v1/facultades/', this.getHeaders()).subscribe({
+    this.http.get<any[]>(`${environment.apiUrl}/api/v1/facultades/`, this.getHeaders()).subscribe({
       next: (res) => this.facultades = res,
       error: (err) => console.error('Error al cargar facultades:', err)
     });
   }
 
   cargarAccesosRecientes() {
-    this.http.get<any[]>('http://127.0.0.1:8000/api/v1/accesos-log/', this.getHeaders()).subscribe({
+    this.http.get<any[]>(`${environment.apiUrl}/api/v1/accesos-log/`, this.getHeaders()).subscribe({
       next: (res) => this.accesosRecientes = res,
       error: (err) => console.error('Error al cargar accesos:', err)
     });
@@ -212,7 +213,7 @@ export class PorteroRegistroComponent implements OnInit {
       tipo: this.tipoSeleccionado
     };
 
-    this.http.post<any>('http://127.0.0.1:8000/api/v1/accesos/registrar/', body, this.getHeaders()).subscribe({
+    this.http.post<any>(`${environment.apiUrl}/api/v1/accesos/registrar/`, body, this.getHeaders()).subscribe({
       next: (res) => {
         this.loading = false;
         this.mostrarToast(`Acceso registrado: ${res.tipo} - ${res.usuario.nombre_completo}`, 'success');
@@ -261,7 +262,7 @@ export class PorteroRegistroComponent implements OnInit {
       tipo: this.tipoSeleccionado
     };
 
-    this.http.post<any>('http://127.0.0.1:8000/api/v1/accesos/registrar-nuevo/', payload, this.getHeaders()).subscribe({
+    this.http.post<any>(`${environment.apiUrl}/api/v1/accesos/registrar-nuevo/`, payload, this.getHeaders()).subscribe({
       next: (res) => {
         this.loading = false;
         this.mostrarModalRegistro = false;

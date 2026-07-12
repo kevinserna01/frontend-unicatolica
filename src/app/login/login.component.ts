@@ -4,6 +4,7 @@ import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } 
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { ReusableModalComponent } from '../shared/reusable-modal/reusable-modal.component';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-login',
@@ -40,7 +41,7 @@ export class LoginComponent {
     this.errorMessage = '';
     const { username, password } = this.loginForm.value;
 
-    this.http.post<any>('http://127.0.0.1:8000/api/v1/auth/login/', { username, password })
+    this.http.post<any>(`${environment.apiUrl}/api/v1/auth/login/`, { username, password })
       .subscribe({
         next: (response) => {
           const sessionData = {
@@ -53,13 +54,13 @@ export class LoginComponent {
 
           // Guardamos sesión localmente
           localStorage.setItem('currentUser', JSON.stringify(sessionData));
-          
+
           // Cargamos los datos para mostrar el modal de bienvenida
           this.nombreUsuario = response.nombre_completo || 'Usuario';
           this.rolUsuario = response.rol;
           this.sedeUsuario = response.sede_nombre || '';
           this.destinoRedireccion = response.rol === 'admin' ? '/dashboard/admin/metricas' : '/dashboard/portero/registro';
-          
+
           // Mostramos el modal de bienvenida antes de ingresar
           this.mostrarBienvenidaModal = true;
           this.loading = false;
@@ -79,7 +80,7 @@ export class LoginComponent {
   comenzarNavegacion() {
     this.mostrarBienvenidaModal = false;
     this.cargandoPanel = true;
-    
+
     // Transición de 1.2 segundos para cargar el panel de forma fluida
     setTimeout(() => {
       this.router.navigate([this.destinoRedireccion]);

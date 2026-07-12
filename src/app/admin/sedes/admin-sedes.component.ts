@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { ReusableModalComponent } from '../../shared/reusable-modal/reusable-modal.component';
+import { environment } from '../../../environments/environment';
 
 export interface Sede {
   id: number;
@@ -47,7 +48,7 @@ export class AdminSedesComponent implements OnInit {
 
   cargarSedes() {
     this.loading = true;
-    this.http.get<Sede[]>('http://127.0.0.1:8000/api/v1/sedes/', this.getHeaders()).subscribe({
+    this.http.get<Sede[]>(`${environment.apiUrl}/api/v1/sedes/`, this.getHeaders()).subscribe({
       next: (res) => {
         this.sedes = res;
         this.loading = false;
@@ -89,7 +90,7 @@ export class AdminSedesComponent implements OnInit {
     const body = { nombre };
 
     if (this.editando && this.sedeEditandoId !== null) {
-      this.http.put<Sede>(`http://127.0.0.1:8000/api/v1/sedes/${this.sedeEditandoId}/`, body, this.getHeaders()).subscribe({
+      this.http.put<Sede>(`${environment.apiUrl}/api/v1/sedes/${this.sedeEditandoId}/`, body, this.getHeaders()).subscribe({
         next: (res) => {
           this.successMsg = `Sede "${res.nombre}" actualizada con éxito.`;
           this.cargarSedes();
@@ -103,7 +104,7 @@ export class AdminSedesComponent implements OnInit {
         }
       });
     } else {
-      this.http.post<Sede>('http://127.0.0.1:8000/api/v1/sedes/', body, this.getHeaders()).subscribe({
+      this.http.post<Sede>(`${environment.apiUrl}/api/v1/sedes/`, body, this.getHeaders()).subscribe({
         next: (res) => {
           this.successMsg = `Sede "${res.nombre}" creada con éxito.`;
           this.cargarSedes();
@@ -131,7 +132,7 @@ export class AdminSedesComponent implements OnInit {
     this.errorMsg = '';
     this.successMsg = '';
 
-    this.http.delete(`http://127.0.0.1:8000/api/v1/sedes/${this.sedeParaEliminar.id}/`, this.getHeaders()).subscribe({
+    this.http.delete(`${environment.apiUrl}/api/v1/sedes/${this.sedeParaEliminar.id}/`, this.getHeaders()).subscribe({
       next: () => {
         this.successMsg = `Sede "${this.sedeParaEliminar?.nombre}" eliminada con éxito.`;
         this.sedes = this.sedes.filter(s => s.id !== this.sedeParaEliminar?.id);

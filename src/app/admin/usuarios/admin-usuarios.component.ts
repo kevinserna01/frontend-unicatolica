@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { ReusableModalComponent } from '../../shared/reusable-modal/reusable-modal.component';
+import { environment } from '../../../environments/environment';
 
 export interface Usuario {
   id: number;
@@ -131,21 +132,21 @@ export class AdminUsuariosComponent implements OnInit {
   }
 
   cargarSedes() {
-    this.http.get<any[]>('http://127.0.0.1:8000/api/v1/sedes/', this.getHeaders()).subscribe({
+    this.http.get<any[]>(`${environment.apiUrl}/api/v1/sedes/`, this.getHeaders()).subscribe({
       next: (res) => this.sedes = res,
       error: (err) => console.error('Error cargando sedes:', err)
     });
   }
 
   cargarFacultades() {
-    this.http.get<any[]>('http://127.0.0.1:8000/api/v1/facultades/', this.getHeaders()).subscribe({
+    this.http.get<any[]>(`${environment.apiUrl}/api/v1/facultades/`, this.getHeaders()).subscribe({
       next: (res) => this.facultades = res,
       error: (err) => console.error('Error cargando facultades:', err)
     });
   }
 
   cargarProgramas() {
-    this.http.get<any[]>('http://127.0.0.1:8000/api/v1/programas/', this.getHeaders()).subscribe({
+    this.http.get<any[]>(`${environment.apiUrl}/api/v1/programas/`, this.getHeaders()).subscribe({
       next: (res) => this.programas = res,
       error: (err) => console.error('Error cargando programas:', err)
     });
@@ -153,7 +154,7 @@ export class AdminUsuariosComponent implements OnInit {
 
   cargarUsuarios() {
     this.loading = true;
-    this.http.get<Usuario[]>('http://127.0.0.1:8000/api/v1/usuarios/', this.getHeaders()).subscribe({
+    this.http.get<Usuario[]>(`${environment.apiUrl}/api/v1/usuarios/`, this.getHeaders()).subscribe({
       next: (res) => {
         this.usuarios = res;
         this.loading = false;
@@ -218,7 +219,7 @@ export class AdminUsuariosComponent implements OnInit {
     }
 
     if (this.editando && this.usuarioEditandoId !== null) {
-      this.http.put<Usuario>(`http://127.0.0.1:8000/api/v1/usuarios/${this.usuarioEditandoId}/`, body, this.getHeaders()).subscribe({
+      this.http.put<Usuario>(`${environment.apiUrl}/api/v1/usuarios/${this.usuarioEditandoId}/`, body, this.getHeaders()).subscribe({
         next: (res) => {
           this.successMsg = `Usuario "${res.nombre_completo}" actualizado con éxito.`;
           this.cargarUsuarios();
@@ -232,7 +233,7 @@ export class AdminUsuariosComponent implements OnInit {
         }
       });
     } else {
-      this.http.post<Usuario>('http://127.0.0.1:8000/api/v1/usuarios/', body, this.getHeaders()).subscribe({
+      this.http.post<Usuario>(`${environment.apiUrl}/api/v1/usuarios/`, body, this.getHeaders()).subscribe({
         next: (res) => {
           this.successMsg = `Usuario "${res.nombre_completo}" creado con éxito.`;
           this.cargarUsuarios();
@@ -260,7 +261,7 @@ export class AdminUsuariosComponent implements OnInit {
     this.errorMsg = '';
     this.successMsg = '';
 
-    this.http.delete(`http://127.0.0.1:8000/api/v1/usuarios/${this.usuarioParaEliminar.id}/`, this.getHeaders()).subscribe({
+    this.http.delete(`${environment.apiUrl}/api/v1/usuarios/${this.usuarioParaEliminar.id}/`, this.getHeaders()).subscribe({
       next: () => {
         this.successMsg = `Usuario "${this.usuarioParaEliminar?.nombre_completo}" eliminado con éxito.`;
         this.usuarios = this.usuarios.filter(u => u.id !== this.usuarioParaEliminar?.id);

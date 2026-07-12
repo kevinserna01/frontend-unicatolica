@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { ReusableModalComponent } from '../../shared/reusable-modal/reusable-modal.component';
+import { environment } from '../../../environments/environment';
 
 export interface Facultad {
   id: number;
@@ -45,7 +46,7 @@ export class AdminFacultadesComponent implements OnInit {
 
   cargarFacultades() {
     this.loading = true;
-    this.http.get<Facultad[]>('http://127.0.0.1:8000/api/v1/facultades/', this.getHeaders()).subscribe({
+    this.http.get<Facultad[]>(`${environment.apiUrl}/api/v1/facultades/`, this.getHeaders()).subscribe({
       next: (res) => { this.facultades = res; this.loading = false; },
       error: (err) => {
         console.error('Error cargando facultades:', err);
@@ -83,7 +84,7 @@ export class AdminFacultadesComponent implements OnInit {
     const body = { nombre };
 
     if (this.editando && this.facultadEditandoId !== null) {
-      this.http.put<Facultad>(`http://127.0.0.1:8000/api/v1/facultades/${this.facultadEditandoId}/`, body, this.getHeaders()).subscribe({
+      this.http.put<Facultad>(`${environment.apiUrl}/api/v1/facultades/${this.facultadEditandoId}/`, body, this.getHeaders()).subscribe({
         next: (res) => {
           this.successMsg = `Facultad "${res.nombre}" actualizada con éxito.`;
           this.cargarFacultades();
@@ -96,7 +97,7 @@ export class AdminFacultadesComponent implements OnInit {
         }
       });
     } else {
-      this.http.post<Facultad>('http://127.0.0.1:8000/api/v1/facultades/', body, this.getHeaders()).subscribe({
+      this.http.post<Facultad>(`${environment.apiUrl}/api/v1/facultades/`, body, this.getHeaders()).subscribe({
         next: (res) => {
           this.successMsg = `Facultad "${res.nombre}" creada con éxito.`;
           this.cargarFacultades();
@@ -122,7 +123,7 @@ export class AdminFacultadesComponent implements OnInit {
     this.errorMsg = '';
     this.successMsg = '';
 
-    this.http.delete(`http://127.0.0.1:8000/api/v1/facultades/${this.facultadParaEliminar.id}/`, this.getHeaders()).subscribe({
+    this.http.delete(`${environment.apiUrl}/api/v1/facultades/${this.facultadParaEliminar.id}/`, this.getHeaders()).subscribe({
       next: () => {
         this.successMsg = `Facultad "${this.facultadParaEliminar?.nombre}" eliminada con éxito.`;
         this.facultades = this.facultades.filter(f => f.id !== this.facultadParaEliminar?.id);
