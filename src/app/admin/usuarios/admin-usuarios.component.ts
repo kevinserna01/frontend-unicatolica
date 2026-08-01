@@ -45,8 +45,14 @@ export class AdminUsuariosComponent implements OnInit {
   errorMsg = '';
   successMsg = '';
 
-  // Tab activa: 'porteros' | 'profesores' | 'estudiantes' | 'visitantes'
-  tabActiva: 'porteros' | 'profesores' | 'estudiantes' | 'visitantes' = 'porteros';
+  // Tab activa: 'porteros' | 'profesores' | 'estudiantes' | 'visitantes' | 'administrativos'
+  tabActiva: 'porteros' | 'profesores' | 'estudiantes' | 'visitantes' | 'administrativos' = 'porteros';
+
+  // Carga Masiva (CSV)
+  mostrarModalCargarMasivo = false;
+  archivoSeleccionado: File | null = null;
+  resultadoCarga: any = null;
+  errorMasivo = '';
 
   get usuariosFiltrados(): Usuario[] {
     if (this.tabActiva === 'porteros') {
@@ -55,6 +61,8 @@ export class AdminUsuariosComponent implements OnInit {
       return this.usuarios.filter(u => u.rol === 'profesor');
     } else if (this.tabActiva === 'estudiantes') {
       return this.usuarios.filter(u => u.rol === 'estudiante');
+    } else if (this.tabActiva === 'administrativos') {
+      return this.usuarios.filter(u => u.rol === 'trabajador_tc' || u.rol === 'trabajador_mt' || u.rol === 'externo');
     } else {
       return this.usuarios.filter(u => u.rol === 'visitante');
     }
@@ -64,6 +72,37 @@ export class AdminUsuariosComponent implements OnInit {
   get countProfesores(): number { return this.usuarios.filter(u => u.rol === 'profesor').length; }
   get countEstudiantes(): number { return this.usuarios.filter(u => u.rol === 'estudiante').length; }
   get countVisitantes(): number { return this.usuarios.filter(u => u.rol === 'visitante').length; }
+  get countAdministrativos(): number { return this.usuarios.filter(u => u.rol === 'trabajador_tc' || u.rol === 'trabajador_mt' || u.rol === 'externo').length; }
+
+  getRolLabel(rol: string): string {
+    switch (rol) {
+      case 'admin': return 'Administrador';
+      case 'portero': return 'Portero';
+      case 'estudiante': return 'Estudiante';
+      case 'profesor': return 'Profesor';
+      case 'visitante': return 'Visitante';
+      case 'trabajador_tc': return 'Trabajador Tiempo Completo';
+      case 'trabajador_mt': return 'Trabajador Medio Tiempo';
+      case 'externo': return 'Externo';
+      default: return rol;
+    }
+  }
+
+  getRolBadgeClass(rol: string): string {
+    const base = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xxs font-black uppercase tracking-wide';
+    switch (rol) {
+      case 'trabajador_tc':
+        return `${base} bg-primary/10 text-primary`;
+      case 'trabajador_mt':
+        return `${base} bg-secondary/10 text-secondary`;
+      case 'externo':
+        return `${base} bg-accent/15 text-amber-800`;
+      case 'visitante':
+        return `${base} bg-gray-100 text-gray-600`;
+      default:
+        return `${base} bg-gray-100 text-gray-600`;
+    }
+  }
 
   usuarioForm: FormGroup;
 
@@ -118,6 +157,57 @@ export class AdminUsuariosComponent implements OnInit {
       prog?.updateValueAndValidity();
       fac?.updateValueAndValidity();
       sede?.updateValueAndValidity();
+    });
+  }
+
+  abrirCargarMasivo() {
+    this.mostrarModalCargarMasivo = true;
+    this.archivoSeleccionado = null;
+    this.resultadoCarga = null;
+    this.errorMasivo = '';
+  }
+
+  cerrarCargarMasivo() {
+    this.mostrarModalCargarMasivo = false;
+    this.archivoSeleccionado = null;
+    this.resultadoCarga = null;
+    this.errorMasivo = '';
+  }
+
+  onFileSelected(event: any) {
+    const file = event.target.files?.[0];
+    if (file) {
+      this.archivoSeleccionado = file;
+      this.resultadoCarga = null;
+      this.errorMasivo = '';
+    }
+  }
+
+  procesarCargarMasivo() {
+    if (!this.archivoSeleccionado) return;
+    this.loading = true;
+    this.errorMasivo = '';
+
+    const formData = new FormData();
+    formData.append('file', this.archivoSeleccionado);
+
+    const user = localStorage.getItem('currentUser');
+    const token = user ? JSON.parse(user).token : '';
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${token}`
+    });
+
+    this.http.post<any>(`${environment.apiUrl}/api/v1/usuarios/cargar-masivo/`, formData, { headers }).subscribe({
+      next: (res) => {
+        this.loading = false;
+        this.resultadoCarga = res;
+        this.cargarUsuarios();
+      },
+      error: (err) => {
+        this.loading = false;
+        console.error('Error al cargar masivo:', err);
+        this.errorMasivo = err.error?.error || 'Error al procesar el archivo CSV.';
+      }
     });
   }
 

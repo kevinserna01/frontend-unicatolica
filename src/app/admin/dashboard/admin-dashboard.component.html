@@ -5,160 +5,231 @@
       <h2 class="text-2xl font-extrabold text-gray-800 tracking-tight">Métricas & Reportes</h2>
       <p class="text-sm text-gray-500 font-medium">Panel general del flujo e historial de accesos universitarios.</p>
     </div>
-    
-    <!-- Filtro de Período -->
-    <div class="flex items-center space-x-3 bg-surface px-4 py-2 rounded-xl border border-gray-150 shadow-sm">
-      <span class="text-sm font-bold text-gray-500 uppercase tracking-wider">Período:</span>
-      <select [(ngModel)]="periodoSeleccionado" (change)="onPeriodoChange()"
-        class="bg-transparent text-sm font-bold text-primary focus:outline-none cursor-pointer">
-        <option value="dia">Hoy</option>
-        <option value="semana">Esta Semana</option>
-        <option value="mes">Este Mes</option>
+  </div>
+
+  <!-- Barra de Filtros Modular -->
+  <div class="bg-surface p-4 rounded-2xl border border-gray-150 shadow-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <!-- Sede -->
+    <div>
+      <label class="block text-[10px] font-black text-gray-400 uppercase tracking-wider mb-1.5">Sede de Trabajo</label>
+      <select [(ngModel)]="sedeSeleccionada" (change)="onFiltrosChange()"
+        class="w-full text-xs font-semibold border border-gray-300 rounded-xl px-3 py-2 bg-white focus:outline-none focus:border-secondary focus:ring-0 cursor-pointer">
+        <option value="">Todas las sedes</option>
+        <option *ngFor="let s of sedes" [value]="s.id">{{ s.nombre }}</option>
       </select>
+    </div>
+
+    <!-- Rol -->
+    <div>
+      <label class="block text-[10px] font-black text-gray-400 uppercase tracking-wider mb-1.5">Rol de Usuario</label>
+      <select [(ngModel)]="rolSeleccionado" (change)="onFiltrosChange()"
+        class="w-full text-xs font-semibold border border-gray-300 rounded-xl px-3 py-2 bg-white focus:outline-none focus:border-secondary focus:ring-0 cursor-pointer">
+        <option value="">Todos los roles</option>
+        <option value="estudiante">Estudiante</option>
+        <option value="profesor">Profesor</option>
+        <option value="visitante">Visitante</option>
+        <option value="trabajador_tc">Trabajador T.C.</option>
+        <option value="trabajador_mt">Trabajador M.T.</option>
+        <option value="externo">Externo</option>
+        <option value="portero">Portero</option>
+        <option value="admin">Administrador</option>
+      </select>
+    </div>
+
+    <!-- Período -->
+    <div>
+      <label class="block text-[10px] font-black text-gray-400 uppercase tracking-wider mb-1.5">Período de Tiempo</label>
+      <select [(ngModel)]="periodoSeleccionado" (change)="onPeriodoChange()"
+        class="w-full text-xs font-semibold border border-gray-300 rounded-xl px-3 py-2 bg-white focus:outline-none focus:border-secondary focus:ring-0 cursor-pointer">
+        <option value="dia">Día (Hoy)</option>
+        <option value="semana">Semana Actual</option>
+        <option value="mes">Mes Actual</option>
+        <option value="anio">Año Actual</option>
+      </select>
+    </div>
+
+    <!-- Solo Activos -->
+    <div class="flex flex-col justify-end">
+      <label class="block text-[10px] font-black text-gray-400 uppercase tracking-wider mb-1.5">Permanencia</label>
+      <label class="relative inline-flex items-center cursor-pointer py-1.5">
+        <input type="checkbox" [(ngModel)]="soloActivos" (change)="onFiltrosChange()" class="sr-only peer">
+        <div class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[8px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-secondary"></div>
+        <span class="ml-3 text-xs font-semibold text-gray-700 select-none">Solo activos en campus</span>
+      </label>
     </div>
   </div>
 
   <!-- Tarjetas de Métricas Rápidas -->
   <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
-    
-    <div class="bg-surface overflow-hidden shadow-sm rounded-2xl border border-gray-150 p-6 flex items-center justify-between hover:shadow-md transition duration-200">
+    <div class="bg-surface overflow-hidden shadow-xs rounded-xl border border-gray-150 py-3 px-4 flex items-center justify-between transition-all">
       <div>
-        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Entradas Totales</p>
-        <p class="mt-1 text-3xl font-extrabold text-primary">{{ entradasHoy }}</p>
+        <p class="text-[10px] font-black text-gray-400 uppercase tracking-wider">Entradas Totales</p>
+        <p class="mt-0.5 text-2xl font-black text-primary tracking-tight">{{ entradasHoy }}</p>
       </div>
-      <div class="h-12 w-12 rounded-xl bg-green-50 text-green-600 flex items-center justify-center font-bold shadow-sm">
-        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 13l-7 7-7-7m14-6l-7 7-7-7" />
-        </svg>
+      <div class="h-9 w-9 rounded-lg bg-green-50 flex items-center justify-center text-green-600 text-sm font-black shadow-xxs">
+        ↓
       </div>
     </div>
-
-    <div class="bg-surface overflow-hidden shadow-sm rounded-2xl border border-gray-150 p-6 flex items-center justify-between hover:shadow-md transition duration-200">
+    <div class="bg-surface overflow-hidden shadow-xs rounded-xl border border-gray-150 py-3 px-4 flex items-center justify-between transition-all">
       <div>
-        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Salidas Totales</p>
-        <p class="mt-1 text-3xl font-extrabold text-secondary">{{ salidasHoy }}</p>
+        <p class="text-[10px] font-black text-gray-400 uppercase tracking-wider">Salidas Totales</p>
+        <p class="mt-0.5 text-2xl font-black text-secondary tracking-tight">{{ salidasHoy }}</p>
       </div>
-      <div class="h-12 w-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold shadow-sm">
-        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 11l7-7 7 7M5 19l7-7 7 7" />
-        </svg>
+      <div class="h-9 w-9 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600 text-sm font-black shadow-xxs">
+        ↑
       </div>
     </div>
-
-    <div class="bg-surface overflow-hidden shadow-sm rounded-2xl border border-gray-150 p-6 flex items-center justify-between hover:shadow-md transition duration-200">
+    <div class="bg-surface overflow-hidden shadow-xs rounded-xl border border-gray-150 py-3 px-4 flex items-center justify-between transition-all">
       <div>
-        <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Activos en Campus</p>
-        <p class="mt-1 text-3xl font-extrabold text-accent">{{ totalEnCampus }}</p>
+        <p class="text-[10px] font-black text-gray-400 uppercase tracking-wider">Activos en Campus</p>
+        <p class="mt-0.5 text-2xl font-black text-secondary tracking-tight">{{ totalEnCampus }}</p>
       </div>
-      <div class="h-12 w-12 rounded-xl bg-yellow-50 text-yellow-600 flex items-center justify-center font-bold shadow-sm">
-        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-        </svg>
+      <div class="h-9 w-9 rounded-lg bg-yellow-50 flex items-center justify-center text-yellow-600 text-sm font-black shadow-xxs">
+        👥
       </div>
     </div>
-
   </div>
 
   <!-- Sección de Reportes en Dos Columnas -->
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-    
     <!-- Historial Reciente (Columna Principal - 2/3) -->
     <div class="lg:col-span-2 bg-surface shadow-sm rounded-2xl border border-gray-150 p-6 space-y-4">
       <div class="flex items-center justify-between pb-3 border-b border-gray-100">
-        <h3 class="text-lg font-bold text-gray-800 tracking-tight">Historial de Accesos Recientes</h3>
-        <span class="text-xs font-bold bg-primary/10 text-primary px-2.5 py-1 rounded-full">Monitoreo en Vivo</span>
+        <h3 class="text-sm font-bold text-gray-800 tracking-tight">Historial de Accesos Filtrados</h3>
+        <span class="text-xxs font-bold bg-primary/10 text-primary px-2.5 py-1 rounded-full uppercase tracking-wider">Monitoreo General</span>
       </div>
       
-      <div class="overflow-x-auto">
+      <!-- Listado de Logs Vacío -->
+      <div *ngIf="logsRecientes.length === 0" class="text-center py-14 text-gray-400 space-y-2">
+        <svg class="h-10 w-10 text-gray-300 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+        </svg>
+        <p class="text-sm font-semibold">No se encontraron accesos con los filtros actuales.</p>
+      </div>
+
+      <div class="overflow-x-auto" *ngIf="logsRecientes.length > 0">
         <table class="min-w-full divide-y divide-gray-100 text-sm">
           <thead>
-            <tr class="text-gray-400 text-left font-bold uppercase tracking-wider text-xs border-b border-gray-100">
+            <tr class="text-gray-400 text-left font-bold uppercase tracking-wider text-xs border-b border-gray-100 bg-gray-50/50">
               <th class="py-3 px-4">Usuario</th>
-              <th class="py-3 px-4">Cédula</th>
-              <th class="py-3 px-4">Rol</th>
-              <th class="py-3 px-4">Acceso</th>
+              <th class="py-3 px-4">Identificación (Cédula / ID)</th>
               <th class="py-3 px-4">Sede de Escaneo</th>
-              <th class="py-3 px-4">Hora</th>
+              <th class="py-3 px-4">Hora de Entrada</th>
+              <th class="py-3 px-4 text-center w-40">Hora de Salida</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-gray-100 text-gray-700">
-            <tr *ngFor="let log of logsRecientes" class="hover:bg-gray-50/70 transition duration-150">
-              
-              <!-- Avatar + Nombre -->
+          <tbody class="divide-y divide-gray-100 text-gray-700 bg-white">
+            <tr *ngFor="let log of logsPaginados" class="hover:bg-gray-50/70 transition duration-150">
+              <!-- Avatar + Nombre + Badge Rol -->
               <td class="py-3.5 px-4 flex items-center space-x-3">
-                <div class="h-8 w-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs">
-                  {{ log.usuario.nombre_completo.substring(0,2).toUpperCase() }}
+                <div class="h-9 w-9 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs flex-shrink-0">
+                  {{ (log.usuario.nombre_completo || 'DE').substring(0,2).toUpperCase() }}
                 </div>
-                <span class="font-semibold text-gray-900">{{ log.usuario.nombre_completo }}</span>
+                <div>
+                  <div class="font-bold text-primary tracking-tight">{{ log.usuario.nombre_completo || 'Visitante Desconocido' }}</div>
+                  <div class="mt-0.5">
+                    <span [class]="getRolBadgeClass(log.usuario.rol)">
+                      {{ getRolLabel(log.usuario.rol) }}
+                    </span>
+                  </div>
+                </div>
               </td>
               
-              <td class="py-3.5 px-4 text-gray-500 font-medium">{{ log.usuario.cedula }}</td>
-              
-              <td class="py-3.5 px-4 text-gray-600 font-semibold capitalize">
-                {{ log.usuario.rol }}
-              </td>
-              
-              <td class="py-3.5 px-4">
-                <span *ngIf="log.tipo === 'ENTRADA'" 
-                  class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-green-50 text-green-700 border border-green-200">
-                  <span class="w-1.5 h-1.5 rounded-full bg-green-500 mr-1.5"></span>
-                  Entrada
-                </span>
-                <span *ngIf="log.tipo === 'SALIDA'" 
-                  class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
-                  <span class="w-1.5 h-1.5 rounded-full bg-blue-500 mr-1.5"></span>
-                  Salida
-                </span>
+              <td class="py-3.5 px-4 text-gray-500 font-mono font-bold">
+                {{ log.usuario.rol === 'visitante' ? log.usuario.cedula : (log.usuario.id_institucional || log.usuario.cedula) }}
               </td>
               
               <td class="py-3.5 px-4">
-                <div class="flex items-center text-gray-700">
+                <div class="flex items-center text-gray-700 font-semibold">
                   <svg class="h-4 w-4 text-secondary mr-1.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                   </svg>
-                  <span class="font-semibold text-gray-800">{{ log.sede_nombre }}</span>
+                  <span>{{ log.sede_nombre || '—' }}</span>
                 </div>
               </td>
               
-              <td class="py-3.5 px-4 text-xs text-gray-400 font-bold font-mono">
-                {{ log.fecha_hora | date:'shortTime' }}
+              <td class="py-3.5 px-4 font-semibold text-gray-500 text-xs">
+                {{ log.entrada | date:'medium' }}
+              </td>
+
+              <td class="py-3.5 px-4 text-center">
+                <span *ngIf="!log.salida" class="inline-flex items-center px-2.5 py-1 rounded-md text-xxs font-black bg-primary/10 text-primary uppercase tracking-wider">
+                  En Campus
+                </span>
+                <span *ngIf="log.salida" class="font-semibold text-gray-500 text-xs">
+                  {{ log.salida | date:'medium' }}
+                </span>
               </td>
             </tr>
           </tbody>
         </table>
+      </div>
+
+      <!-- Paginación de la Tabla -->
+      <div class="flex items-center justify-between px-6 py-4 border-t border-gray-100 bg-gray-50/30" *ngIf="logsRecientes.length > limitePorPagina">
+        <div class="text-xs font-semibold text-gray-500">
+          Mostrando <span class="font-bold text-gray-900">{{ mostrarDesde }}</span> a 
+          <span class="font-bold text-gray-900">{{ mostrarHasta }}</span> de 
+          <span class="font-bold text-gray-900">{{ logsRecientes.length }}</span> registros
+        </div>
+        <div class="flex items-center space-x-2">
+          <!-- Anterior -->
+          <button type="button" (click)="cambiarPagina(paginaActual - 1)" [disabled]="paginaActual === 1"
+            class="inline-flex items-center justify-center p-2 rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-500 hover:text-gray-700 disabled:opacity-40 disabled:hover:bg-transparent transition duration-150">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+          
+          <!-- Páginas -->
+          <span class="text-xs font-extrabold text-primary px-3.5 py-1.5 bg-primary/5 rounded-lg">
+            Pág. {{ paginaActual }} de {{ totalPaginas }}
+          </span>
+
+          <!-- Siguiente -->
+          <button type="button" (click)="cambiarPagina(paginaActual + 1)" [disabled]="paginaActual === totalPaginas"
+            class="inline-flex items-center justify-center p-2 rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-500 hover:text-gray-700 disabled:opacity-40 disabled:hover:bg-transparent transition duration-150">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
       </div>
     </div>
 
     <!-- Resumen Agregado (Columna Secundaria - 1/3) -->
     <div class="bg-surface shadow-sm rounded-2xl border border-gray-150 p-6 space-y-4">
       <div class="pb-3 border-b border-gray-100">
-        <h3 class="text-lg font-bold text-gray-800 tracking-tight">Resumen Agregado</h3>
-        <p class="text-xs text-gray-400 font-medium">Datos agrupados por {{ periodoSeleccionado === 'dia' ? 'día' : periodoSeleccionado === 'semana' ? 'semana' : 'mes' }}</p>
+        <h3 class="text-sm font-bold text-gray-800 tracking-tight">Resumen Agregado</h3>
+        <p class="text-xs text-gray-400 font-medium">Datos agrupados por {{ periodoSeleccionado === 'dia' ? 'día' : periodoSeleccionado === 'semana' ? 'semana' : periodoSeleccionado === 'mes' ? 'mes' : 'año' }}</p>
+      </div>
+
+      <!-- Resumen Vacío -->
+      <div *ngIf="metricasAgrupadas.length === 0" class="text-center py-10 text-gray-400 space-y-2">
+        <p class="text-xs font-semibold">No hay métricas agrupadas para este período.</p>
       </div>
       
-      <div class="space-y-3">
+      <div class="space-y-3" *ngIf="metricasAgrupadas.length > 0">
         <div *ngFor="let metrica of metricasAgrupadas" 
-          class="flex items-center justify-between p-4 bg-gray-50/60 rounded-xl border border-gray-150 hover:bg-gray-50 hover:shadow-sm transition duration-150">
-          <div class="space-y-1">
-            <span class="text-xs text-gray-400 font-bold font-mono">{{ metrica.periodo_truncado }}</span>
-            <div class="text-sm font-bold text-gray-700 flex items-center">
-              <!-- Entrada Icon -->
-              <span *ngIf="metrica.tipo === 'ENTRADA'" class="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-green-50 text-green-600">
-                <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 13l-7 7-7-7m14-6l-7 7-7-7" />
-                </svg>
-              </span>
-              <!-- Salida Icon -->
-              <span *ngIf="metrica.tipo === 'SALIDA'" class="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-blue-50 text-blue-600">
-                <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 11l7-7 7 7M5 19l7-7 7 7" />
-                </svg>
-              </span>
-              {{ metrica.tipo === 'ENTRADA' ? 'Entradas' : 'Salidas' }}
+          class="p-4 bg-gray-50/60 rounded-xl border border-gray-150 hover:bg-gray-50 hover:shadow-sm transition duration-150 space-y-2">
+          
+          <div class="flex items-center justify-between border-b border-gray-200/50 pb-1.5">
+            <span class="text-xs text-gray-600 font-extrabold font-mono uppercase tracking-wide">
+              {{ metrica.periodo_truncado | date:'mediumDate' }}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-lg border border-gray-100 shadow-xxs">
+              <span class="text-gray-400 font-bold">Entradas</span>
+              <span class="font-extrabold text-primary">{{ metrica.entradas }}</span>
+            </div>
+            <div class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-lg border border-gray-100 shadow-xxs">
+              <span class="text-gray-400 font-bold">Salidas</span>
+              <span class="font-extrabold text-secondary">{{ metrica.salidas }}</span>
             </div>
           </div>
-          <span class="text-base font-extrabold text-primary bg-white px-3 py-1 rounded-lg border border-gray-150 shadow-xs">{{ metrica.cantidad }}</span>
         </div>
       </div>
     </div>

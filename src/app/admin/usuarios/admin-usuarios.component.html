@@ -71,6 +71,17 @@
         <span class="bg-primary/10 text-primary text-xxs font-black px-1.5 py-0.5 rounded-full">{{ countEstudiantes }}</span>
       </button>
 
+      <button (click)="tabActiva = 'administrativos'"
+        [class]="tabActiva === 'administrativos'
+          ? 'flex items-center space-x-2 px-4 py-2 rounded-lg text-xs font-extrabold bg-white text-primary shadow-sm transition-all duration-200'
+          : 'flex items-center space-x-2 px-4 py-2 rounded-lg text-xs font-bold text-gray-500 hover:text-gray-700 transition-all duration-200'">
+        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+        </svg>
+        <span>Administrativos / Ext.</span>
+        <span class="bg-primary/10 text-primary text-xxs font-black px-1.5 py-0.5 rounded-full">{{ countAdministrativos }}</span>
+      </button>
+
       <button (click)="tabActiva = 'visitantes'"
         [class]="tabActiva === 'visitantes'
           ? 'flex items-center space-x-2 px-4 py-2 rounded-lg text-xs font-extrabold bg-white text-primary shadow-sm transition-all duration-200'
@@ -107,6 +118,7 @@
             <th class="py-3.5 px-4" *ngIf="tabActiva === 'porteros'">Sede Asignada</th>
             <th class="py-3.5 px-4" *ngIf="tabActiva === 'profesores'">Facultad</th>
             <th class="py-3.5 px-4" *ngIf="tabActiva === 'estudiantes'">Programa</th>
+            <th class="py-3.5 px-4" *ngIf="tabActiva === 'administrativos'">Rol</th>
             <th class="py-3.5 px-4 w-28 text-center">Acciones</th>
           </tr>
         </thead>
@@ -157,6 +169,13 @@
                 </svg>
                 <span>{{ user.programa_nombre || '—' }}</span>
               </div>
+            </td>
+
+            <!-- Columna rol (solo administrativos) -->
+            <td class="py-3.5 px-4" *ngIf="tabActiva === 'administrativos'">
+              <span [class]="getRolBadgeClass(user.rol)">
+                {{ getRolLabel(user.rol) }}
+              </span>
             </td>
 
             <!-- Acciones -->
@@ -212,6 +231,9 @@
           <option value="estudiante">Estudiante</option>
           <option value="profesor">Profesor</option>
           <option value="visitante">Visitante</option>
+          <option value="trabajador_tc">Trabajador Tiempo Completo</option>
+          <option value="trabajador_mt">Trabajador Medio Tiempo</option>
+          <option value="externo">Externo</option>
         </select>
       </div>
 
@@ -307,6 +329,86 @@
         <button type="button" (click)="ejecutarEliminar()" [disabled]="loading"
           class="bg-red-600 hover:bg-red-700 text-white font-bold px-4 py-2 rounded-xl text-sm transition-all duration-150 disabled:opacity-50">
           Eliminar
+        </button>
+      </div>
+    </div>
+  </app-reusable-modal>
+
+  <!-- MODAL DE CARGA MASIVA DE USUARIOS (CSV) -->
+  <app-reusable-modal
+    [visible]="mostrarModalCargarMasivo"
+    title="Cargar Usuarios Masivamente"
+    size="md"
+    (close)="cerrarCargarMasivo()"
+  >
+    <div class="space-y-4 font-sans">
+      <p class="text-xs text-gray-500 leading-relaxed">
+        Sube un archivo de formato <span class="font-bold text-primary">CSV</span> conteniendo los datos de los usuarios. Las cabeceras del archivo deben ser: 
+        <code class="block mt-1.5 p-2.5 bg-gray-50 rounded-xl text-xxs font-mono text-gray-600 select-all border border-gray-150">
+          cedula,nombre_completo,rol,id_institucional,sede,programa,facultad
+        </code>
+        * Sede, programa y facultad pueden ser nombres (ej: "Melendez") o IDs. Los roles válidos son: <code class="text-xxs font-mono font-bold text-gray-500">visitante</code>, <code class="text-xxs font-mono font-bold text-gray-500">estudiante</code>, <code class="text-xxs font-mono font-bold text-gray-500">profesor</code>, <code class="text-xxs font-mono font-bold text-gray-500">trabajador_tc</code>, <code class="text-xxs font-mono font-bold text-gray-500">trabajador_mt</code>, <code class="text-xxs font-mono font-bold text-gray-500">externo</code>, <code class="text-xxs font-mono font-bold text-gray-500">portero</code>.
+      </p>
+
+      <!-- Zona de carga de archivos -->
+      <div class="border-2 border-dashed border-gray-300 hover:border-secondary rounded-2xl p-6 text-center transition cursor-pointer relative bg-gray-50/50 hover:bg-white">
+        <input type="file" (change)="onFileSelected($event)" accept=".csv" class="absolute inset-0 opacity-0 cursor-pointer">
+        <svg class="h-8 w-8 text-gray-400 mx-auto mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+        </svg>
+        <div class="text-xs font-bold text-gray-700">
+          {{ archivoSeleccionado ? archivoSeleccionado.name : 'Haz clic o arrastra tu archivo CSV aquí' }}
+        </div>
+        <p class="text-[10px] text-gray-400 font-bold mt-1" *ngIf="!archivoSeleccionado">Separadores soportados: coma (,) o punto y coma (;)</p>
+      </div>
+
+      <!-- Resumen del Resultado de la Carga -->
+      <div *ngIf="resultadoCarga" class="bg-gray-50 rounded-xl p-3.5 border border-gray-150 text-xs space-y-2 animate-fadeIn">
+        <div class="font-extrabold text-primary uppercase tracking-wide text-[10px]">Resultado de la importación:</div>
+        <div class="grid grid-cols-2 gap-3 text-center">
+          <div class="bg-white p-2.5 rounded-lg border border-gray-100 shadow-xxs">
+            <div class="text-[10px] text-gray-400 font-bold">Creados</div>
+            <div class="text-base font-black text-green-600">{{ resultadoCarga.creados }}</div>
+          </div>
+          <div class="bg-white p-2.5 rounded-lg border border-gray-100 shadow-xxs">
+            <div class="text-[10px] text-gray-400 font-bold">Actualizados</div>
+            <div class="text-base font-black text-secondary">{{ resultadoCarga.actualizados }}</div>
+          </div>
+        </div>
+
+        <!-- Lista de errores si hay -->
+        <div *ngIf="resultadoCarga.errores && resultadoCarga.errores.length > 0" class="space-y-1 pt-1.5 border-t border-gray-200">
+          <div class="text-[10px] text-red-600 font-black uppercase tracking-wider">Errores detectados ({{ resultadoCarga.errores.length }}):</div>
+          <div class="max-h-24 overflow-y-auto text-xxs font-mono text-red-700 bg-red-50/50 p-2 rounded-lg border border-red-100 space-y-1">
+            <div *ngFor="let err of resultadoCarga.errores">
+              Fila {{ err.fila }}: {{ err.error }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alertas generales del Modal -->
+      <div *ngIf="errorMasivo" class="text-red-700 text-xs bg-red-50 p-3 rounded-xl border border-red-200 flex items-start space-x-2 animate-fadeIn">
+        <svg class="h-4 w-4 text-red-500 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+        <span class="font-medium">{{ errorMasivo }}</span>
+      </div>
+
+      <!-- Acciones del Modal -->
+      <div class="flex items-center justify-end space-x-3 pt-3 border-t border-gray-100">
+        <button type="button" (click)="cerrarCargarMasivo()" [disabled]="loading"
+          class="px-5 py-2.5 rounded-xl text-sm font-bold text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition-all">
+          {{ resultadoCarga ? 'Cerrar' : 'Cancelar' }}
+        </button>
+        
+        <button type="button" (click)="procesarCargarMasivo()" [disabled]="loading || !archivoSeleccionado || resultadoCarga"
+          class="bg-accent hover:bg-accent/90 text-primary font-extrabold px-5 py-2.5 rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-sm hover:shadow-md flex items-center space-x-2">
+          <svg *ngIf="loading" class="animate-spin h-4 w-4 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          <span>Importar Usuarios</span>
         </button>
       </div>
     </div>

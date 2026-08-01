@@ -8,6 +8,8 @@ import { AdminFacultadesComponent } from './admin/facultades/admin-facultades.co
 import { AdminProgramasComponent } from './admin/programas/admin-programas.component';
 import { AdminUsuariosComponent } from './admin/usuarios/admin-usuarios.component';
 
+import { AdminCargaMasivaComponent } from './admin/carga-masiva/admin-carga-masiva.component';
+
 export const routes: Routes = [
   {
     path: 'login',
@@ -45,6 +47,10 @@ export const routes: Routes = [
       {
         path: 'admin/usuarios',
         component: AdminUsuariosComponent
+      },
+      {
+        path: 'admin/carga-masiva',
+        component: AdminCargaMasivaComponent
       }
     ]
   },
