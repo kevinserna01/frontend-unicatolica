@@ -243,3 +243,63 @@
 
 </div>
 
+<!-- ============================================================ -->
+<!-- MODAL: ADVERTENCIA DE INACTIVIDAD                            -->
+<!-- ============================================================ -->
+<div *ngIf="showWarning$ | async"
+  class="fixed inset-0 z-[9999] flex items-center justify-center"
+  style="background: rgba(0,0,0,0.55); backdrop-filter: blur(6px);">
+
+  <div class="relative bg-white rounded-3xl shadow-2xl p-8 mx-4 w-full max-w-md border border-gray-100 animate-fadeIn">
+
+    <!-- Icono -->
+    <div class="flex justify-center mb-5">
+      <div class="h-16 w-16 rounded-full bg-amber-50 border-2 border-amber-200 flex items-center justify-center">
+        <svg class="h-8 w-8 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Titulo -->
+    <h2 class="text-xl font-bold text-gray-800 text-center mb-1">Sesión a punto de expirar</h2>
+    <p class="text-sm text-gray-500 text-center mb-6">Por inactividad tu sesión se cerrará en:</p>
+
+    <!-- Countdown circular -->
+    <div class="flex justify-center mb-6">
+      <div class="relative h-28 w-28">
+        <svg class="h-28 w-28 -rotate-90" viewBox="0 0 36 36">
+          <circle cx="18" cy="18" r="15.9" fill="none" stroke="#f3f4f6" stroke-width="2.5"/>
+          <circle cx="18" cy="18" r="15.9" fill="none"
+            stroke="#f59e0b"
+            stroke-width="2.5"
+            stroke-dasharray="100"
+            [attr.stroke-dashoffset]="100 - ((countdown$ | async)! / 120 * 100)"
+            style="transition: stroke-dashoffset 1s linear;"/>
+        </svg>
+        <div class="absolute inset-0 flex flex-col items-center justify-center">
+          <span class="text-3xl font-black text-gray-800">{{ countdown$ | async }}</span>
+          <span class="text-xs text-gray-400 font-medium">seg</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Botones -->
+    <div class="flex gap-3">
+      <button type="button"
+        (click)="authService.logout()"
+        class="flex-1 py-3 rounded-xl border border-gray-200 text-gray-600 text-sm font-semibold hover:bg-gray-50 transition-colors">
+        Cerrar sesión
+      </button>
+      <button type="button"
+        (click)="authService.extendSession()"
+        class="flex-1 py-3 rounded-xl text-sm font-bold text-white transition-all"
+        style="background: linear-gradient(135deg, #f59e0b, #d97706);">
+        Seguir conectado
+      </button>
+    </div>
+
+  </div>
+</div>
+

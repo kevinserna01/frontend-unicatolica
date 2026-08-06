@@ -12,12 +12,16 @@ import { AuthService } from '../shared/services/auth.service';
 })
 export class LayoutComponent implements OnInit {
   private router = inject(Router);
-  private authService = inject(AuthService);
+  readonly authService = inject(AuthService);  // public para acceso en template
 
   nombreUsuario = 'Usuario';
   sedeNombre = '';
   esAdmin = false;
   menuAbierto = false;
+
+  // Observables del timer de inactividad (consumidos con async pipe en template)
+  readonly showWarning$ = this.authService.showWarning$;
+  readonly countdown$ = this.authService.warningCountdown$;
 
   ngOnInit() {
     const sessionInfo = this.authService.getSessionInfo();

@@ -1,7 +1,7 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { ReusableModalComponent } from '../shared/reusable-modal/reusable-modal.component';
 import { environment } from '../../environments/environment';
@@ -14,9 +14,10 @@ import { AuthService } from '../shared/services/auth.service';
   templateUrl: './login.component.html',
   styleUrls: []
 })
-export class LoginComponent {
+export class LoginComponent implements OnInit {
   private fb = inject(FormBuilder);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
   private http = inject(HttpClient);
   private authService = inject(AuthService);
 
@@ -27,6 +28,14 @@ export class LoginComponent {
 
   loading = false;
   errorMessage = '';
+  inactivityMessage = '';
+
+  ngOnInit() {
+    const reason = this.route.snapshot.queryParamMap.get('reason');
+    if (reason === 'inactivity') {
+      this.inactivityMessage = 'Tu sesión se cerró automáticamente por inactividad.';
+    }
+  }
 
   // Estados del modal de bienvenida antes de ingresar
   mostrarBienvenidaModal = false;
