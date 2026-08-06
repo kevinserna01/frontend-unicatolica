@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
+import { AuthService } from '../../shared/services/auth.service';
 
 export interface MetricaAgrupada {
   periodo_truncado: string;
@@ -32,6 +33,7 @@ export interface RegistroReciente {
 })
 export class AdminDashboardComponent implements OnInit {
   private http = inject(HttpClient);
+  private authService = inject(AuthService);
 
   // Catálogos
   sedes: any[] = [];
@@ -81,8 +83,7 @@ export class AdminDashboardComponent implements OnInit {
   }
 
   private getHeaders() {
-    const user = localStorage.getItem('currentUser');
-    const token = user ? JSON.parse(user).token : '';
+    const token = this.authService.getToken();
     return {
       headers: new HttpHeaders({
         'Authorization': `Bearer ${token}`

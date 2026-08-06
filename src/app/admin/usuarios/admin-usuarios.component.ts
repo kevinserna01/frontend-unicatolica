@@ -4,6 +4,7 @@ import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } 
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { ReusableModalComponent } from '../../shared/reusable-modal/reusable-modal.component';
 import { environment } from '../../../environments/environment';
+import { AuthService } from '../../shared/services/auth.service';
 
 export interface Usuario {
   id: number;
@@ -29,6 +30,7 @@ export interface Usuario {
 export class AdminUsuariosComponent implements OnInit {
   private fb = inject(FormBuilder);
   private http = inject(HttpClient);
+  private authService = inject(AuthService);
 
   usuarios: Usuario[] = [];
   sedes: { id: number; nombre: string }[] = [];
@@ -191,11 +193,8 @@ export class AdminUsuariosComponent implements OnInit {
     const formData = new FormData();
     formData.append('file', this.archivoSeleccionado);
 
-    const user = localStorage.getItem('currentUser');
-    const token = user ? JSON.parse(user).token : '';
-    const headers = new HttpHeaders({
-      'Authorization': `Bearer ${token}`
-    });
+    const token = this.authService.getToken();
+    const headers = new HttpHeaders({ 'Authorization': `Bearer ${token}` });
 
     this.http.post<any>(`${environment.apiUrl}/api/v1/usuarios/cargar-masivo/`, formData, { headers }).subscribe({
       next: (res) => {
@@ -212,8 +211,7 @@ export class AdminUsuariosComponent implements OnInit {
   }
 
   private getHeaders() {
-    const user = localStorage.getItem('currentUser');
-    const token = user ? JSON.parse(user).token : '';
+    const token = this.authService.getToken();
     return {
       headers: new HttpHeaders({
         'Authorization': `Bearer ${token}`

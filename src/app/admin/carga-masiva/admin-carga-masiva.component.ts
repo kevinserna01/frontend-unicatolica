@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
-
+import { AuthService } from '../../shared/services/auth.service';
 import { ReusableModalComponent } from '../../shared/reusable-modal/reusable-modal.component';
 
 @Component({
@@ -14,6 +14,7 @@ import { ReusableModalComponent } from '../../shared/reusable-modal/reusable-mod
 })
 export class AdminCargaMasivaComponent {
   private http = inject(HttpClient);
+  private authService = inject(AuthService);
 
   mostrarGuia = false;
 
@@ -24,8 +25,7 @@ export class AdminCargaMasivaComponent {
   isDragOver = false;
 
   private getHeaders() {
-    const user = localStorage.getItem('currentUser');
-    const token = user ? JSON.parse(user).token : '';
+    const token = this.authService.getToken();
     return new HttpHeaders({ 'Authorization': `Bearer ${token}` });
   }
 

@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { ReusableModalComponent } from '../shared/reusable-modal/reusable-modal.component';
 import { environment } from '../../environments/environment';
+import { AuthService } from '../shared/services/auth.service';
 
 @Component({
   selector: 'app-login',
@@ -17,6 +18,7 @@ export class LoginComponent {
   private fb = inject(FormBuilder);
   private router = inject(Router);
   private http = inject(HttpClient);
+  private authService = inject(AuthService);
 
   loginForm: FormGroup = this.fb.group({
     username: ['', [Validators.required]],
@@ -44,24 +46,20 @@ export class LoginComponent {
     this.http.post<any>(`${environment.apiUrl}/api/v1/auth/login/`, { username, password })
       .subscribe({
         next: (response) => {
-          const sessionData = {
-            token: response.access,
+          // Token en memoria + datos no sensibles en sessionStorage (nunca en localStorage)
+          this.authService.setSession(response.access, {
             nombre: response.nombre_completo || 'Usuario',
             rol: response.rol,
-            sede: response.sede_nombre || '',
+            sede: response.sede_nombre || null,
             sede_id: response.sede_id || null
-          };
+          });
 
-          // Guardamos sesión localmente
-          localStorage.setItem('currentUser', JSON.stringify(sessionData));
-
-          // Cargamos los datos para mostrar el modal de bienvenida
+          // Datos para el modal de bienvenida
           this.nombreUsuario = response.nombre_completo || 'Usuario';
           this.rolUsuario = response.rol;
           this.sedeUsuario = response.sede_nombre || '';
           this.destinoRedireccion = response.rol === 'admin' ? '/dashboard/admin/metricas' : '/dashboard/portero/registro';
 
-          // Mostramos el modal de bienvenida antes de ingresar
           this.mostrarBienvenidaModal = true;
           this.loading = false;
         },

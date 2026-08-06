@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { ReusableModalComponent } from '../../shared/reusable-modal/reusable-modal.component';
 import { environment } from '../../../environments/environment';
+import { AuthService } from '../../shared/services/auth.service';
 
 export interface Programa {
   id: number;
@@ -19,6 +20,7 @@ export interface Programa {
 })
 export class AdminProgramasComponent implements OnInit {
   private http = inject(HttpClient);
+  private authService = inject(AuthService);
 
   programas: Programa[] = [];
   nuevoProgramaNombre = '';
@@ -37,8 +39,7 @@ export class AdminProgramasComponent implements OnInit {
   }
 
   private getHeaders() {
-    const user = localStorage.getItem('currentUser');
-    const token = user ? JSON.parse(user).token : '';
+    const token = this.authService.getToken();
     return {
       headers: new HttpHeaders({
         'Authorization': `Bearer ${token}`

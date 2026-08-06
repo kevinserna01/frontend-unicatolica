@@ -4,6 +4,7 @@ import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } 
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { ReusableModalComponent } from '../../shared/reusable-modal/reusable-modal.component';
 import { environment } from '../../../environments/environment';
+import { AuthService } from '../../shared/services/auth.service';
 
 @Component({
   selector: 'app-portero-registro',
@@ -15,6 +16,7 @@ import { environment } from '../../../environments/environment';
 export class PorteroRegistroComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private http = inject(HttpClient);
+  private authService = inject(AuthService);
 
   @ViewChild('scannerInput', { static: true }) scannerInput!: ElementRef<HTMLInputElement>;
 
@@ -203,8 +205,7 @@ export class PorteroRegistroComponent implements OnInit, OnDestroy {
   }
 
   private getHeaders() {
-    const user = localStorage.getItem('currentUser');
-    const token = user ? JSON.parse(user).token : '';
+    const token = this.authService.getToken();
     return {
       headers: new HttpHeaders({
         'Authorization': `Bearer ${token}`
@@ -213,11 +214,10 @@ export class PorteroRegistroComponent implements OnInit, OnDestroy {
   }
 
   cargarDatosSesion() {
-    const user = localStorage.getItem('currentUser');
-    if (user) {
-      const data = JSON.parse(user);
-      this.sedeId = data.sede_id;
-      this.sedeNombre = data.sede || data.sede_nombre || '';
+    const sessionInfo = this.authService.getSessionInfo();
+    if (sessionInfo) {
+      this.sedeId = sessionInfo.sede_id;
+      this.sedeNombre = sessionInfo.sede || '';
     }
   }
 

@@ -1,6 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
+import { AuthService } from '../shared/services/auth.service';
 
 @Component({
   selector: 'app-layout',
@@ -11,21 +12,20 @@ import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/rou
 })
 export class LayoutComponent implements OnInit {
   private router = inject(Router);
-  
+  private authService = inject(AuthService);
+
   nombreUsuario = 'Usuario';
   sedeNombre = '';
   esAdmin = false;
   menuAbierto = false;
 
   ngOnInit() {
-    const user = localStorage.getItem('currentUser');
-    if (user) {
-      const data = JSON.parse(user);
-      this.nombreUsuario = data.nombre_completo || data.nombre || 'Administrador';
-      this.sedeNombre = data.sede_nombre || data.sede || '';
-      this.esAdmin = data.rol === 'admin';
-      
-      // Inicializar abierto en desktop (>= 1024px) y cerrado en móvil
+    const sessionInfo = this.authService.getSessionInfo();
+    if (sessionInfo) {
+      this.nombreUsuario = sessionInfo.nombre || 'Administrador';
+      this.sedeNombre = sessionInfo.sede || '';
+      this.esAdmin = sessionInfo.rol === 'admin';
+
       if (typeof window !== 'undefined') {
         this.menuAbierto = window.innerWidth >= 1024;
       }
@@ -39,7 +39,6 @@ export class LayoutComponent implements OnInit {
   }
 
   logout() {
-    localStorage.removeItem('currentUser');
-    this.router.navigate(['/login']);
+    this.authService.logout();
   }
 }
