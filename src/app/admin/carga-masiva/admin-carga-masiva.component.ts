@@ -3,15 +3,19 @@ import { CommonModule } from '@angular/common';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 
+import { ReusableModalComponent } from '../../shared/reusable-modal/reusable-modal.component';
+
 @Component({
   selector: 'app-admin-carga-masiva',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, ReusableModalComponent],
   templateUrl: './admin-carga-masiva.component.html',
   styleUrls: []
 })
 export class AdminCargaMasivaComponent {
   private http = inject(HttpClient);
+
+  mostrarGuia = false;
 
   archivoSeleccionado: File | null = null;
   resultadoCarga: any = null;

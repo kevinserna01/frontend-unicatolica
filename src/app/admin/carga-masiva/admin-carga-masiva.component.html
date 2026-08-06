@@ -1,17 +1,28 @@
 <div class="space-y-4">
 
-  <!-- Cabecera compacta -->
-  <div class="flex items-center space-x-3 pb-4 border-b border-gray-100">
-    <div class="h-10 w-10 rounded-2xl bg-secondary/10 flex items-center justify-center text-secondary">
-      <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-          d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+  <!-- Cabecera compacta con botón de guía -->
+  <div class="flex items-center justify-between pb-4 border-b border-gray-100 shrink-0">
+    <div class="flex items-center space-x-3">
+      <div class="h-10 w-10 rounded-2xl bg-secondary/10 flex items-center justify-center text-secondary">
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+        </svg>
+      </div>
+      <div>
+        <h2 class="text-xl font-extrabold text-gray-800 tracking-tight">Carga Masiva de Usuarios</h2>
+        <p class="text-xs text-gray-500 font-medium">Importa usuarios en archivo CSV o Excel (XLSX).</p>
+      </div>
+    </div>
+    
+    <!-- Botón para abrir la guía de formato -->
+    <button (click)="mostrarGuia = true"
+      class="bg-primary hover:bg-primary-dark text-white text-xs font-extrabold px-4 py-2.5 rounded-xl transition-all duration-200 shadow-xs border border-primary flex items-center space-x-1.5 hover:-translate-y-0.5 active:translate-y-0">
+      <svg class="h-4 w-4 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
       </svg>
-    </div>
-    <div>
-      <h2 class="text-xl font-extrabold text-gray-800 tracking-tight">Carga Masiva de Usuarios</h2>
-      <p class="text-xs text-gray-500 font-medium">Importa usuarios en archivo CSV o Excel (XLSX).</p>
-    </div>
+      <span>Guía de Formato</span>
+    </button>
   </div>
 
   <!-- ZONA DE ARRASTRE: altura calculada para llenar la pantalla -->
@@ -149,5 +160,129 @@
       <span>{{ loading ? 'Importando...' : 'Importar Usuarios' }}</span>
     </button>
   </div>
+
+  <!-- MODAL DE GUÍA DE FORMATO -->
+  <app-reusable-modal
+    [visible]="mostrarGuia"
+    title="Guía de Formato de Archivo"
+    size="lg"
+    (close)="mostrarGuia = false"
+  >
+    <div class="space-y-6 text-gray-700">
+      
+      <!-- Descargar ejemplos -->
+      <div class="bg-primary/5 border border-primary/10 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>
+          <h4 class="text-sm font-extrabold text-primary">Archivos de Ejemplo Listos</h4>
+          <p class="text-xs text-gray-500 font-medium mt-0.5">Descarga plantillas con los programas e IDs correctos según la base de datos.</p>
+        </div>
+        <div class="flex items-center space-x-2 shrink-0">
+          <a href="/ejemplos/ejemplo_usuarios.csv" download="ejemplo_usuarios.csv"
+            class="bg-white border border-gray-200 hover:bg-gray-50 text-primary text-xs font-bold px-4 py-2 rounded-xl transition-all shadow-2xs flex items-center space-x-1.5">
+            <svg class="h-3.5 w-3.5 text-secondary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Descargar CSV</span>
+          </a>
+          <a href="/ejemplos/ejemplo_usuarios.xlsx" download="ejemplo_usuarios.xlsx"
+            class="bg-accent hover:bg-accent/90 text-primary text-xs font-extrabold px-4 py-2 rounded-xl transition-all shadow-2xs flex items-center space-x-1.5">
+            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Descargar Excel</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Cabecera columnas -->
+      <div class="space-y-2">
+        <h4 class="text-xs font-black text-gray-400 uppercase tracking-widest">Estructura de Columnas Obligatorias/Opcionales</h4>
+        <div class="border border-gray-150 rounded-2xl overflow-hidden shadow-2xs">
+          <table class="min-w-full divide-y divide-gray-100 text-xs">
+            <thead class="bg-gray-50 font-bold text-gray-600">
+              <tr>
+                <th class="py-2 px-3 text-left">Columna</th>
+                <th class="py-2 px-3 text-left">Requisito</th>
+                <th class="py-2 px-3 text-left">Descripción y Reglas</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100 font-medium">
+              <tr>
+                <td class="py-2 px-3 font-mono font-bold text-primary">cedula</td>
+                <td class="py-2 px-3">
+                  <span class="text-[9px] font-black uppercase bg-red-50 text-red-500 px-2 py-0.5 rounded-full">Obligatorio</span>
+                </td>
+                <td class="py-2 px-3 text-gray-500">Documento de identidad del usuario. Único.</td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-mono font-bold text-primary">nombre_completo</td>
+                <td class="py-2 px-3">
+                  <span class="text-[9px] font-black uppercase bg-red-50 text-red-500 px-2 py-0.5 rounded-full">Obligatorio</span>
+                </td>
+                <td class="py-2 px-3 text-gray-500">Nombre y apellido completo.</td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-mono font-bold text-primary">rol</td>
+                <td class="py-2 px-3">
+                  <span class="text-[9px] font-black uppercase bg-orange-50 text-orange-500 px-2 py-0.5 rounded-full">Recomendado</span>
+                </td>
+                <td class="py-2 px-3 text-gray-500">Rol del usuario. Por defecto se asigna 'visitante'.</td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-mono font-bold text-primary">id_institucional</td>
+                <td class="py-2 px-3">
+                  <span class="text-[9px] font-black uppercase bg-gray-100 text-gray-400 px-2 py-0.5 rounded-full">Condicional</span>
+                </td>
+                <td class="py-2 px-3 text-gray-500 font-semibold text-gray-600">Requerido solo para profesores y estudiantes. Debe ser numérico.</td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-mono font-bold text-primary">sede</td>
+                <td class="py-2 px-3">
+                  <span class="text-[9px] font-black uppercase bg-gray-100 text-gray-400 px-2 py-0.5 rounded-full">Opcional</span>
+                </td>
+                <td class="py-2 px-3 text-gray-500">Nombre exacto (ej. Pance, Meléndez, Plaza Caicedo) o ID.</td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-mono font-bold text-primary">programa</td>
+                <td class="py-2 px-3">
+                  <span class="text-[9px] font-black uppercase bg-gray-100 text-gray-400 px-2 py-0.5 rounded-full">Opcional</span>
+                </td>
+                <td class="py-2 px-3 text-gray-500">Nombre exacto (ej. INGENIERÍA DE SISTEMAS, INGENIERÍA INDUSTRIAL) o ID.</td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-mono font-bold text-primary">facultad</td>
+                <td class="py-2 px-3">
+                  <span class="text-[9px] font-black uppercase bg-gray-100 text-gray-400 px-2 py-0.5 rounded-full">Opcional</span>
+                </td>
+                <td class="py-2 px-3 text-gray-500">Nombre exacto de la facultad o ID.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Roles permitidos -->
+      <div class="space-y-2">
+        <h4 class="text-xs font-black text-gray-400 uppercase tracking-widest">Roles permitidos (en minúscula)</h4>
+        <div class="flex flex-wrap gap-1.5">
+          <span *ngFor="let r of ['visitante', 'estudiante', 'profesor', 'portero', 'trabajador_tc', 'trabajador_mt', 'externo']"
+            class="text-xs font-mono font-black text-secondary bg-secondary/10 px-2.5 py-1 rounded-lg">
+            {{ r }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Comportamiento del Importador -->
+      <div class="bg-gray-50 border border-gray-150 rounded-2xl p-4 text-xs space-y-2">
+        <div class="font-bold text-gray-800 uppercase tracking-wider text-[10px]">Comportamiento del Sistema</div>
+        <ul class="list-disc pl-4 space-y-1 text-gray-500 font-medium">
+          <li><strong>Idempotencia:</strong> Si la cédula ya existe, los datos del usuario se actualizan. No se crean duplicados.</li>
+          <li><strong>Formato CSV:</strong> Se acepta coma (<code class="bg-gray-200 px-1 rounded">,</code>) o punto y coma (<code class="bg-gray-200 px-1 rounded">;</code>) como delimitador.</li>
+          <li><strong>Codificación:</strong> Asegúrese de que el archivo esté guardado con codificación UTF-8 para evitar errores de tildes o caracteres especiales.</li>
+        </ul>
+      </div>
+
+    </div>
+  </app-reusable-modal>
 
 </div>

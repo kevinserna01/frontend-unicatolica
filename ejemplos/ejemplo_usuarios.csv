@@ -1,0 +1,11 @@
+cedula;nombre_completo;rol;id_institucional;sede;programa;facultad
+1098765432;Juan Pérez García;estudiante;405845;Pance;INGENIERÍA DE SISTEMAS;FACULTAD DE INGENIERÍA
+1087654321;María López Rodríguez;estudiante;406123;Meléndez;INGENIERÍA INDUSTRIAL;FACULTAD DE INGENIERÍA
+1076543210;Carlos Ramírez Torres;profesor;205841;Pance;INGENIERÍA DE SISTEMAS;FACULTAD DE INGENIERÍA
+1065432109;Ana Gómez Martínez;trabajador_tc;;Meléndez;;FACULTAD DE CIENCIAS ADMINISTRATIVAS
+1054321098;Pedro Sánchez Vargas;portero;;Pance;;
+1043210987;Lucía Castro Herrera;estudiante;405990;Plaza Caicedo;INGENIERÍA INDUSTRIAL;FACULTAD DE INGENIERÍA
+1032109876;Andrés Morales Díaz;visitante;;;;
+1021098765;Sofía Jiménez Ruiz;estudiante;406772;Meléndez;INGENIERÍA DE SISTEMAS;FACULTAD DE INGENIERÍA
+1010987654;Felipe Ortiz Mendoza;trabajador_mt;;Pance;;
+1009876543;Valentina Reyes Parra;externo;;;;
