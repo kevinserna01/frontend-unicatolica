@@ -446,16 +446,13 @@ export class PorteroRegistroComponent implements OnInit, OnDestroy {
               break;
             }
             if (value) {
-              console.log('Datos seriales recibidos:', JSON.stringify(value));
               this.serialBuffer += value;
-              console.log('Buffer acumulado:', JSON.stringify(this.serialBuffer));
               
               // Reiniciar el temporizador de inactividad
               if (this.serialTimeoutId) {
                 clearTimeout(this.serialTimeoutId);
               }
               this.serialTimeoutId = setTimeout(() => {
-                console.log('Inactividad detectada. Procesando por timeout...');
                 this.procesarBufferPorTimeout();
               }, 150); // 150ms de inactividad asumen que la ráfaga de escaneo terminó
 
@@ -476,17 +473,13 @@ export class PorteroRegistroComponent implements OnInit, OnDestroy {
   }
 
   procesarBufferSerial() {
-    console.log('procesarBufferSerial con longitud:', this.serialBuffer.length);
-    
     // 1. Cédula Tradicional Amarilla
     // Si la longitud es >= 170 y contiene letras en los primeros 100 caracteres, es una cédula tradicional.
     if (this.serialBuffer.length >= 170 && /[a-zA-Z]/.test(this.serialBuffer.substring(0, 100))) {
-      console.log('Detectado formato Cédula Tradicional (Longitud >= 170 con letras)');
       let rawData = this.serialBuffer;
       
       const idxSuffix = this.serialBuffer.indexOf("0000000102");
       if (idxSuffix !== -1) {
-        console.log('Detectado sufijo 0000000102 en índice:', idxSuffix);
         const fullLen = idxSuffix + 10;
         rawData = this.serialBuffer.substring(0, fullLen);
         this.serialBuffer = this.serialBuffer.substring(fullLen);
@@ -501,7 +494,6 @@ export class PorteroRegistroComponent implements OnInit, OnDestroy {
     // 2. Cédula Digital (MRZ - 3 líneas y la tercera tiene '<')
     const lineas = this.serialBuffer.split(/[\r\n]+/).map(s => s.trim()).filter(s => s.length > 0);
     if (lineas.length >= 3 && lineas[2].includes('<')) {
-      console.log('Detectado formato MRZ de Cédula Digital (3 líneas)');
       const mrzLineas = lineas.slice(0, 3);
       const idxConsumido = this.serialBuffer.indexOf(mrzLineas[2]) + mrzLineas[2].length;
       this.serialBuffer = this.serialBuffer.substring(idxConsumido);
@@ -513,7 +505,6 @@ export class PorteroRegistroComponent implements OnInit, OnDestroy {
     const idxNewline = this.serialBuffer.search(/[\r\n]/);
     if (idxNewline !== -1) {
       const token = this.serialBuffer.substring(0, idxNewline).trim();
-      console.log('Detectado delimitador de línea para token simple:', JSON.stringify(token));
       let nextIdx = idxNewline;
       while (nextIdx < this.serialBuffer.length && (this.serialBuffer[nextIdx] === '\r' || this.serialBuffer[nextIdx] === '\n')) {
         nextIdx++;
@@ -529,12 +520,10 @@ export class PorteroRegistroComponent implements OnInit, OnDestroy {
 
   procesarBufferPorTimeout() {
     const cleaned = this.serialBuffer.trim();
-    console.log('procesarBufferPorTimeout - Contenido buffer (cleaned):', JSON.stringify(cleaned));
     if (!cleaned) return;
 
     // A. Si es un carnet estudiantil / cédula directa (solo números)
     if (/^\d+$/.test(cleaned)) {
-      console.log('Timeout: Detectado solo dígitos (carnet/cédula directa)');
       this.serialBuffer = '';
       this.registrarCedulaDirecta(cleaned);
       return;
@@ -543,7 +532,6 @@ export class PorteroRegistroComponent implements OnInit, OnDestroy {
     // B. Cédula digital MRZ (si se leyó pero no se detectaron los saltos de línea correctamente)
     const rawMrz = cleaned.replace(/[\r\n]+/g, '');
     if (rawMrz.includes('<') && rawMrz.length === 90) {
-      console.log('Timeout: Detectado MRZ de Cédula Digital');
       const lineas = [
         rawMrz.substring(0, 30),
         rawMrz.substring(30, 60),
@@ -556,7 +544,6 @@ export class PorteroRegistroComponent implements OnInit, OnDestroy {
 
     // C. Cédula tradicional (si llegó incompleta o sin el sufijo final pero contiene PubDSK o layout estático)
     if (cleaned.length >= 170 && /[a-zA-Z]/.test(cleaned.substring(0, 100))) {
-      console.log('Timeout: Detectada Cédula Tradicional (PubDSK o layout estático)');
       const rawData = this.serialBuffer;
       this.serialBuffer = '';
       this.decodificarYRegistrarTradicional(rawData);
@@ -566,23 +553,19 @@ export class PorteroRegistroComponent implements OnInit, OnDestroy {
     // Fallback: extraer sólo dígitos si parece tener un número de documento largo y limpio
     const digitsOnly = cleaned.replace(/\D/g, '');
     if (digitsOnly && digitsOnly.length >= 4 && digitsOnly.length <= 15) {
-      console.log('Timeout: Aplicando fallback de sólo dígitos extraídos:', digitsOnly);
       this.serialBuffer = '';
       this.registrarCedulaDirecta(digitsOnly);
       return;
     }
 
-    console.log('Timeout: No se pudo parsear el buffer. Limpiando buffer para evitar contaminación.');
     // Limpiar para evitar contaminación de datos residuales
     this.serialBuffer = '';
   }
 
   decodificarYRegistrarTradicional(rawData: string) {
-    console.log('decodificarYRegistrarTradicional - longitud rawData:', rawData.length);
     try {
       const mark = "PubDSK_";
       let markIdx = rawData.indexOf(mark);
-      console.log('decodificarYRegistrarTradicional - markIdx (PubDSK_):', markIdx);
       
       let offset = -1;
       if (markIdx !== -1) {
@@ -592,7 +575,6 @@ export class PorteroRegistroComponent implements OnInit, OnDestroy {
         const genderChar = rawData.charAt(151);
         const birthdateStr = rawData.substring(152, 160);
         if ((genderChar === 'M' || genderChar === 'F') && /^\d{8}$/.test(birthdateStr)) {
-          console.log('Cédula amarilla alineada por defecto detectada (offset = 0)');
           offset = 0;
         } else {
           // Buscar alineación por patrón de nacimiento
@@ -601,15 +583,12 @@ export class PorteroRegistroComponent implements OnInit, OnDestroy {
           while ((match = regexBirth.exec(rawData)) !== null) {
             const matchedIndex = match.index;
             offset = matchedIndex - 151;
-            console.log(`Offset dinámico encontrado por patrón de nacimiento en índice ${matchedIndex}: offset = ${offset}`);
             break;
           }
         }
       }
 
       if (offset !== -1) {
-        console.log('decodificarYRegistrarTradicional - offset final utilizado:', offset);
-        
         const getField = (start: number, end: number) => {
           const s = start + offset;
           const e = end + offset;
@@ -624,10 +603,6 @@ export class PorteroRegistroComponent implements OnInit, OnDestroy {
         const segundoNombre = getField(127, 150);
         const generoRaw = getField(151, 152);
         const fechaNac = getField(152, 160); // YYYYMMDD
-        
-        console.log('decodificarYRegistrarTradicional - Campos extraídos:', {
-          cedula, primerApellido, segundoApellido, primerNombre, segundoNombre, generoRaw, fechaNac
-        });
 
         const anio = fechaNac.substring(0, 4);
         const mes = fechaNac.substring(4, 6);
@@ -642,7 +617,6 @@ export class PorteroRegistroComponent implements OnInit, OnDestroy {
           rh: getField(166, 168)
         });
       } else {
-        console.log('decodificarYRegistrarTradicional - No se pudo determinar la alineación (offset). Intentando fallback alternativo...');
         // Fallback usando lógica de buscar primera letra y signos +/-
         const sI = rawData.search(/[a-zA-Z]/);
         if (sI !== -1) {
@@ -670,10 +644,6 @@ export class PorteroRegistroComponent implements OnInit, OnDestroy {
             const anio = fechaNacRaw.substring(0, 4);
             const mes = fechaNacRaw.substring(4, 6);
             const dia = fechaNacRaw.substring(6, 8);
-
-            console.log('decodificarYRegistrarTradicional fallback - Campos extraídos:', {
-              cedula, primerApellido, segundoApellido, primerNombre, segundoNombre, generoRaw, fechaNacRaw, rh
-            });
 
             this.procesarLectorCompletado({
               cedula,
