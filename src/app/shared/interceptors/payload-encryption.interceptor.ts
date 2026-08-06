@@ -28,6 +28,9 @@ export const payloadEncryptionInterceptor: HttpInterceptorFn = (
   const cryptoService = inject(CryptoService);
   const authService = inject(AuthService);
 
+  // CRITICO: Forzar withCredentials en todas las peticiones para que el navegador acepte y envie cookies HttpOnly
+  let modifiedReq = req.clone({ withCredentials: true });
+
   // Evitar anadir header de autorizacion a las rutas de auth (login, refresh, logout)
   const isAuthRoute = req.url.includes('/auth/login/') || 
                       req.url.includes('/auth/token/refresh/') ||
@@ -35,7 +38,9 @@ export const payloadEncryptionInterceptor: HttpInterceptorFn = (
 
   // 1. Anadir Authorization header si tenemos token en memoria y no es ruta de auth
   const token = authService.getToken();
-  let modifiedReq = (token && !isAuthRoute) ? addAuthHeader(req, token) : req;
+  if (token && !isAuthRoute) {
+    modifiedReq = addAuthHeader(modifiedReq, token);
+  }
 
   // 2. Encriptar body (POST/PUT/PATCH con JSON, no FormData)
   const esPostPutPatch = ['POST', 'PUT', 'PATCH'].includes(modifiedReq.method);
