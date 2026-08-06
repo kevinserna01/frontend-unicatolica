@@ -1,4 +1,4 @@
-﻿import { Injectable, NgZone } from '@angular/core';
+import { Injectable, NgZone } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, tap, catchError, throwError, fromEvent, merge, Subscription } from 'rxjs';
 import { Router } from '@angular/router';
@@ -19,7 +19,7 @@ const WARNING_COUNTDOWN_S    = 2 * 60;          // 2 min = 120 seg de countdown
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly SESSION_KEY = 'session_info';
-  private readonly API = environment.apiUrl;
+  private readonly API = `${environment.apiUrl}/api/v1`;
 
   /** El access token SOLO vive en memoria - nunca en localStorage/sessionStorage */
   private _accessToken: string | null = null;
