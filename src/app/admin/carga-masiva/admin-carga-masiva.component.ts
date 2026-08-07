@@ -4,6 +4,10 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../../shared/services/auth.service';
 import { ReusableModalComponent } from '../../shared/reusable-modal/reusable-modal.component';
+import {
+  descargarCredencialesCsv as descargarCsvUtil,
+  descargarCredencialesExcel as descargarExcelUtil
+} from '../../shared/utils/credenciales-export';
 
 @Component({
   selector: 'app-admin-carga-masiva',
@@ -23,6 +27,7 @@ export class AdminCargaMasivaComponent {
   errorCarga = '';
   loading = false;
   isDragOver = false;
+  mostrarCredenciales = false;
 
   private getHeaders() {
     const token = this.authService.getToken();
@@ -65,6 +70,15 @@ export class AdminCargaMasivaComponent {
     this.archivoSeleccionado = null;
     this.resultadoCarga = null;
     this.errorCarga = '';
+    this.mostrarCredenciales = false;
+  }
+
+  descargarCredencialesCsv() {
+    descargarCsvUtil(this.resultadoCarga?.credenciales_generadas);
+  }
+
+  descargarCredencialesExcel() {
+    descargarExcelUtil(this.resultadoCarga?.credenciales_generadas);
   }
 
   procesarCarga() {

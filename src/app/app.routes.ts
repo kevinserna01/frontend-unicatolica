@@ -9,6 +9,7 @@ import { AdminProgramasComponent } from './admin/programas/admin-programas.compo
 import { AdminUsuariosComponent } from './admin/usuarios/admin-usuarios.component';
 
 import { AdminCargaMasivaComponent } from './admin/carga-masiva/admin-carga-masiva.component';
+import { adminGuard } from './shared/guards/admin.guard';
 
 export const routes: Routes = [
   {
@@ -30,27 +31,33 @@ export const routes: Routes = [
       },
       {
         path: 'admin/metricas',
-        component: AdminDashboardComponent
+        component: AdminDashboardComponent,
+        canActivate: [adminGuard]
       },
       {
         path: 'admin/sedes',
-        component: AdminSedesComponent
+        component: AdminSedesComponent,
+        canActivate: [adminGuard]
       },
       {
         path: 'admin/programas',
-        component: AdminProgramasComponent
+        component: AdminProgramasComponent,
+        canActivate: [adminGuard]
       },
       {
         path: 'admin/facultades',
-        component: AdminFacultadesComponent
+        component: AdminFacultadesComponent,
+        canActivate: [adminGuard]
       },
       {
         path: 'admin/usuarios',
-        component: AdminUsuariosComponent
+        component: AdminUsuariosComponent,
+        canActivate: [adminGuard]
       },
       {
         path: 'admin/carga-masiva',
-        component: AdminCargaMasivaComponent
+        component: AdminCargaMasivaComponent,
+        canActivate: [adminGuard]
       }
     ]
   },

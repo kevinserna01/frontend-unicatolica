@@ -20,6 +20,45 @@
     <span class="font-medium">{{ successMsg }}</span>
   </div>
 
+  <!-- Modal: contraseña generada al crear un usuario sin especificarla (solo se muestra esta vez) -->
+  <app-reusable-modal
+    [visible]="!!passwordTemporalCreado"
+    title="Contraseña generada"
+    size="sm"
+    (close)="cerrarPasswordTemporal()"
+  >
+    <div class="space-y-4" *ngIf="passwordTemporalCreado">
+      <div class="flex items-start space-x-2 text-amber-800 text-xs bg-amber-50 p-3 rounded-xl border border-amber-200">
+        <svg class="h-4 w-4 text-amber-500 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+        <span class="font-medium">
+          No se generó contraseña manualmente para <strong>{{ passwordTemporalCreado.cedula }}</strong>, así que el
+          sistema creó una aleatoria. Cópiala y compártela ahora: no se volverá a mostrar.
+        </span>
+      </div>
+
+      <div>
+        <label class="text-xs font-bold text-gray-550 uppercase tracking-wider">Contraseña</label>
+        <div class="mt-1.5 flex items-center space-x-2">
+          <input type="text" readonly [value]="passwordTemporalCreado.password"
+            class="flex-1 border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold bg-gray-50 select-all">
+          <button type="button" (click)="copiarPasswordTemporal()"
+            class="shrink-0 bg-accent hover:bg-accent/90 text-primary text-xs font-extrabold px-4 py-2.5 rounded-xl transition-all shadow-xs">
+            {{ copiadoPasswordTemporal ? '¡Copiada!' : 'Copiar' }}
+          </button>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-2 border-t border-gray-100">
+        <button type="button" (click)="cerrarPasswordTemporal()"
+          class="px-5 py-2.5 rounded-xl text-sm font-bold text-gray-500 hover:text-gray-700 hover:bg-gray-50 transition-all">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </app-reusable-modal>
+
   <!-- Listado de Usuarios con Tabs -->
   <div class="bg-surface shadow-sm rounded-2xl border border-gray-150 p-6 space-y-4">
 
@@ -274,12 +313,12 @@
         </select>
       </div>
 
-      <!-- Campo Contraseña: solo visible al editar un portero -->
-      <div *ngIf="editando && usuarioForm.get('rol')?.value === 'portero'" class="space-y-1 animate-fadeIn">
+      <!-- Campo Contraseña: solo porteros y admins inician sesión con contraseña -->
+      <div *ngIf="editando && (usuarioForm.get('rol')?.value === 'portero' || usuarioForm.get('rol')?.value === 'admin')" class="space-y-1 animate-fadeIn">
         <label class="text-xs font-bold text-gray-550 uppercase tracking-wider">Nueva Contraseña</label>
         <input formControlName="password" type="password" placeholder="Dejar vacío para no cambiarla"
           class="mt-1.5 w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-secondary/50 focus:border-secondary focus:outline-none transition-all duration-150">
-        <p class="text-xxs text-gray-400 font-medium mt-1">Si no escribes nada, la contraseña actual se conserva. La genérica por defecto es <span class="font-mono font-bold text-gray-500">UNICATOLICA-2026</span>.</p>
+        <p class="text-xxs text-gray-400 font-medium mt-1">Si no escribes nada, la contraseña actual se conserva.</p>
       </div>
 
       <!-- Alertas del Modal -->
@@ -383,6 +422,35 @@
             <div *ngFor="let err of resultadoCarga.errores">
               Fila {{ err.fila }}: {{ err.error }}
             </div>
+          </div>
+        </div>
+
+        <!-- Contraseñas generadas para los usuarios nuevos: solo se muestran esta vez -->
+        <div *ngIf="resultadoCarga.credenciales_generadas?.length > 0" class="space-y-1.5 pt-1.5 border-t border-gray-200">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] text-amber-600 font-black uppercase tracking-wider">
+              Contraseñas generadas ({{ resultadoCarga.credenciales_generadas.length }}) — guárdalas ahora, no se volverán a mostrar
+            </span>
+            <button type="button" (click)="mostrarCredenciales = !mostrarCredenciales"
+              class="text-[10px] font-extrabold text-secondary hover:text-primary">
+              {{ mostrarCredenciales ? 'Ocultar' : 'Ver' }}
+            </button>
+          </div>
+          <div *ngIf="mostrarCredenciales" class="max-h-32 overflow-y-auto text-xxs font-mono bg-amber-50 p-2 rounded-lg border border-amber-200 space-y-1">
+            <div *ngFor="let cred of resultadoCarga.credenciales_generadas" class="flex justify-between gap-3">
+              <span class="truncate">{{ cred.nombre_completo }} ({{ cred.cedula }})</span>
+              <span class="font-bold shrink-0">{{ cred.password_temporal }}</span>
+            </div>
+          </div>
+          <div class="flex items-center space-x-3">
+            <button type="button" (click)="descargarCredencialesCsv()"
+              class="text-[10px] font-extrabold text-primary hover:underline">
+              Descargar como CSV
+            </button>
+            <button type="button" (click)="descargarCredencialesExcel()"
+              class="text-[10px] font-extrabold text-primary hover:underline">
+              Descargar como Excel
+            </button>
           </div>
         </div>
       </div>

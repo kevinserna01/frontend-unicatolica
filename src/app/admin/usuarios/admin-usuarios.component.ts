@@ -5,6 +5,10 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { ReusableModalComponent } from '../../shared/reusable-modal/reusable-modal.component';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../../shared/services/auth.service';
+import {
+  descargarCredencialesCsv as descargarCsvUtil,
+  descargarCredencialesExcel as descargarExcelUtil
+} from '../../shared/utils/credenciales-export';
 
 export interface Usuario {
   id: number;
@@ -46,6 +50,12 @@ export class AdminUsuariosComponent implements OnInit {
   loading = false;
   errorMsg = '';
   successMsg = '';
+
+  // Password generada al crear un usuario sin especificar una (el backend ya
+  // no asigna un valor fijo conocido, ahora genera una aleatoria por usuario
+  // y solo la expone una vez en la respuesta de creación).
+  passwordTemporalCreado: { cedula: string; password: string } | null = null;
+  copiadoPasswordTemporal = false;
 
   // Tab activa: 'porteros' | 'profesores' | 'estudiantes' | 'visitantes' | 'administrativos'
   tabActiva: 'porteros' | 'profesores' | 'estudiantes' | 'visitantes' | 'administrativos' = 'porteros';
@@ -167,6 +177,7 @@ export class AdminUsuariosComponent implements OnInit {
     this.archivoSeleccionado = null;
     this.resultadoCarga = null;
     this.errorMasivo = '';
+    this.mostrarCredenciales = false;
   }
 
   cerrarCargarMasivo() {
@@ -174,7 +185,31 @@ export class AdminUsuariosComponent implements OnInit {
     this.archivoSeleccionado = null;
     this.resultadoCarga = null;
     this.errorMasivo = '';
+    this.mostrarCredenciales = false;
   }
+
+  cerrarPasswordTemporal() {
+    this.passwordTemporalCreado = null;
+    this.copiadoPasswordTemporal = false;
+  }
+
+  copiarPasswordTemporal() {
+    if (!this.passwordTemporalCreado) return;
+    navigator.clipboard.writeText(this.passwordTemporalCreado.password).then(() => {
+      this.copiadoPasswordTemporal = true;
+      setTimeout(() => this.copiadoPasswordTemporal = false, 2000);
+    });
+  }
+
+  descargarCredencialesCsv() {
+    descargarCsvUtil(this.resultadoCarga?.credenciales_generadas);
+  }
+
+  descargarCredencialesExcel() {
+    descargarExcelUtil(this.resultadoCarga?.credenciales_generadas);
+  }
+
+  mostrarCredenciales = false;
 
   onFileSelected(event: any) {
     const file = event.target.files?.[0];
@@ -261,6 +296,7 @@ export class AdminUsuariosComponent implements OnInit {
     this.usuarioForm.reset({ rol: 'visitante', password: '' });
     this.errorMsg = '';
     this.successMsg = '';
+    this.passwordTemporalCreado = null;
     this.mostrarFormulario = true;
   }
 
@@ -269,6 +305,7 @@ export class AdminUsuariosComponent implements OnInit {
     this.usuarioEditandoId = user.id;
     this.errorMsg = '';
     this.successMsg = '';
+    this.passwordTemporalCreado = null;
 
     this.usuarioForm.patchValue({
       cedula: user.cedula,
@@ -321,9 +358,13 @@ export class AdminUsuariosComponent implements OnInit {
         }
       });
     } else {
-      this.http.post<Usuario>(`${environment.apiUrl}/api/v1/usuarios/`, body, this.getHeaders()).subscribe({
+      this.http.post<Usuario & { password_temporal?: string }>(`${environment.apiUrl}/api/v1/usuarios/`, body, this.getHeaders()).subscribe({
         next: (res) => {
           this.successMsg = `Usuario "${res.nombre_completo}" creado con éxito.`;
+          this.copiadoPasswordTemporal = false;
+          this.passwordTemporalCreado = res.password_temporal
+            ? { cedula: res.cedula, password: res.password_temporal }
+            : null;
           this.cargarUsuarios();
           this.mostrarFormulario = false;
           this.loading = false;

@@ -131,6 +131,35 @@
         procesados.
       </p>
     </div>
+
+    <!-- Contraseñas generadas para los usuarios nuevos: solo se muestran esta vez -->
+    <div *ngIf="resultadoCarga.credenciales_generadas?.length > 0" class="mt-3 pt-3 border-t border-gray-100 space-y-1.5">
+      <div class="flex items-center justify-between">
+        <span class="text-[10px] text-amber-600 font-black uppercase tracking-wider">
+          Contraseñas generadas ({{ resultadoCarga.credenciales_generadas.length }}) — guárdalas ahora, no se volverán a mostrar
+        </span>
+        <button type="button" (click)="mostrarCredenciales = !mostrarCredenciales"
+          class="text-[10px] font-extrabold text-secondary hover:text-primary">
+          {{ mostrarCredenciales ? 'Ocultar' : 'Ver' }}
+        </button>
+      </div>
+      <div *ngIf="mostrarCredenciales" class="max-h-40 overflow-y-auto text-xs font-mono bg-amber-50 p-2.5 rounded-lg border border-amber-200 space-y-1">
+        <div *ngFor="let cred of resultadoCarga.credenciales_generadas" class="flex justify-between gap-3">
+          <span class="truncate">{{ cred.nombre_completo }} ({{ cred.cedula }})</span>
+          <span class="font-bold shrink-0">{{ cred.password_temporal }}</span>
+        </div>
+      </div>
+      <div class="flex items-center space-x-3">
+        <button type="button" (click)="descargarCredencialesCsv()"
+          class="text-[10px] font-extrabold text-primary hover:underline">
+          Descargar como CSV
+        </button>
+        <button type="button" (click)="descargarCredencialesExcel()"
+          class="text-[10px] font-extrabold text-primary hover:underline">
+          Descargar como Excel
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- Barra de acciones -->
